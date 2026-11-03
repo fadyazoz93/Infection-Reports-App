@@ -159,11 +159,52 @@ app.post('/api', async (req: Request, res: Response) => {
       // 2. Save Settings (Optimistic Mutation: 0 follow-up reads)
       // ----------------------------------------------------
       case 'saveSettingsData': {
-        const [newSettings] = args || [];
+        const [newSettings, role] = args || [];
         if (!newSettings) {
           throw new Error("Missing settings parameter");
         }
-        for (const [key, val] of Object.entries(newSettings)) {
+        if (role === 'manger') {
+          throw new Error("عذراً، ليس لديك صلاحية تعديل الإعدادات");
+        }
+
+        const cachedCurrent = memoryCache.get<Record<string, any>>('settings:all');
+        const sanitizedSettings: Record<string, any> = { ...newSettings };
+
+        if (role && role !== 'admin') {
+          // Never allow non-admin roles to overwrite passwords
+          if (cachedCurrent && cachedCurrent.passwords) {
+            sanitizedSettings.passwords = cachedCurrent.passwords;
+          } else {
+            delete sanitizedSettings.passwords;
+          }
+
+          // Enforce non-deletion of existing records when cache is warm (0 cloud reads)
+          if (cachedCurrent) {
+            if ((cachedCurrent.rightLogoUrl || '').trim() && !(sanitizedSettings.rightLogoUrl || '').trim()) {
+              throw new Error("صلاحية حذف الشعار غير متاحة لحساب User");
+            }
+            if ((cachedCurrent.leftLogoUrl || '').trim() && !(sanitizedSettings.leftLogoUrl || '').trim()) {
+              throw new Error("صلاحية حذف الشعار غير متاحة لحساب User");
+            }
+            const ensureNoDeletes = (oldArr: string[] = [], newArr: string[] = [], label: string) => {
+              const missing = oldArr.filter(item => !newArr.includes(item));
+              if (missing.length > 0) {
+                throw new Error(`صلاحية الحذف غير متاحة لحساب User (${label})`);
+              }
+            };
+            ensureNoDeletes(cachedCurrent.departments || [], sanitizedSettings.departments || [], 'الأقسام');
+            ensureNoDeletes(cachedCurrent.periods || [], sanitizedSettings.periods || [], 'فترات المرور');
+            ensureNoDeletes(cachedCurrent.inspectors || [], sanitizedSettings.inspectors || [], 'القائمين بالمرور');
+            if (Array.isArray(cachedCurrent.procedures) && Array.isArray(sanitizedSettings.procedures)) {
+              if (sanitizedSettings.procedures.length < cachedCurrent.procedures.length) {
+                throw new Error("صلاحية حذف الإجراءات غير متاحة لحساب User");
+              }
+            }
+          }
+        }
+
+        for (const [key, val] of Object.entries(sanitizedSettings)) {
+          if (role && role !== 'admin' && key === 'passwords') continue;
           await db.execute({
             sql: 'INSERT OR REPLACE INTO "Reports Settings" (key, value) VALUES (?, ?)',
             args: [key, typeof val === 'object' ? JSON.stringify(val) : String(val)]
@@ -171,7 +212,10 @@ app.post('/api', async (req: Request, res: Response) => {
         }
 
         // Optimistically update memory cache without executing a SELECT
-        memoryCache.set('settings:all', newSettings, 15 * 60 * 1000);
+        const mergedForCache = cachedCurrent
+          ? { ...cachedCurrent, ...sanitizedSettings, passwords: role === 'admin' ? sanitizedSettings.passwords : cachedCurrent.passwords }
+          : sanitizedSettings;
+        memoryCache.set('settings:all', mergedForCache, 15 * 60 * 1000);
         data = true;
         break;
       }
@@ -323,7 +367,10 @@ app.post('/api', async (req: Request, res: Response) => {
       // 6. Copy Monthly Report (Cache-Aside + Batch Write + Optimistic Mutation)
       // ----------------------------------------------------
       case 'copyMonthlyReport': {
-        const [sourceMonth, targetMonth, replaceExisting = true] = args || [];
+        const [sourceMonth, targetMonth, replaceExisting = true, role] = args || [];
+        if (role && role !== 'admin') {
+          throw new Error("عذراً، صلاحية النسخ أو استبدال البيانات متاحة لمدير النظام (Admin) فقط");
+        }
         const monthRegex = /^\d{4}-(0[1-9]|1[0-2])$/;
 
         if (!sourceMonth || !targetMonth || !monthRegex.test(String(sourceMonth)) || !monthRegex.test(String(targetMonth))) {

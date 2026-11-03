@@ -150,7 +150,10 @@ function saveDailyReport(ss, form) {
 /**
  * Copy Monthly Report from sourceMonth (YYYY-MM) to targetMonth (YYYY-MM)
  */
-function copyMonthlyReport(ss, sourceMonth, targetMonth, replaceExisting) {
+function copyMonthlyReport(ss, sourceMonth, targetMonth, replaceExisting, role) {
+  if (role && role !== 'admin') {
+    throw new Error("عذراً، صلاحية النسخ متاحة لمدير النظام (Admin) فقط");
+  }
   let sheet = ss.getSheetByName('Reports Data');
   if (!sheet) { setupSheet(ss); sheet = ss.getSheetByName('Reports Data'); }
 
@@ -336,9 +339,21 @@ function getSettings(ss) {
   return settings;
 }
 
-function saveSettingsData(ss, newSettings) {
+function saveSettingsData(ss, newSettings, role) {
+  if (role === 'manger') {
+    throw new Error("عذراً، ليس لديك صلاحية تعديل الإعدادات");
+  }
   let sheet = ss.getSheetByName('Reports Settings');
   if (!sheet) { setupSheet(ss); sheet = ss.getSheetByName('Reports Settings'); }
+
+  let preservedPasswords = newSettings.passwords;
+  if (role && role !== 'admin') {
+    const existing = getSettings(ss);
+    preservedPasswords = existing.passwords || { admin: 'admin', manger: 'manger', user: 'user' };
+    if ((existing.procedures || []).length > (newSettings.procedures || []).length) {
+      throw new Error("صلاحية حذف الإجراءات غير متاحة لحساب User");
+    }
+  }
   
   // Clear everything including formatting to ensure we write from row 1
   sheet.clear();
@@ -350,7 +365,7 @@ function saveSettingsData(ss, newSettings) {
     ['managerSignature', JSON.stringify(newSettings.managerSignature || 'مدير عام المستشفى')],
     ['rightLogoUrl', JSON.stringify(newSettings.rightLogoUrl || '')],
     ['leftLogoUrl', JSON.stringify(newSettings.leftLogoUrl || '')],
-    ['passwords', JSON.stringify(newSettings.passwords)],
+    ['passwords', JSON.stringify(preservedPasswords)],
     ['departments', JSON.stringify(newSettings.departments)],
     ['periods', JSON.stringify(newSettings.periods)],
     ['inspectors', JSON.stringify(newSettings.inspectors)],

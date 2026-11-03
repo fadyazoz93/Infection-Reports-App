@@ -311,8 +311,12 @@
             </button>
         </div>
 
-        <div class="bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4 text-sm flex items-center">
-          <i class="fas fa-info-circle ml-2"></i> منطقة محمية. التعديلات هنا تنعكس على كامل النظام.
+        <div id="settings-admin-banner" class="admin-only bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4 text-sm flex items-center">
+          <i class="fas fa-info-circle ml-2"></i> منطقة محمية (صلاحيات Admin الكاملة). التعديلات هنا تنعكس على كامل النظام.
+        </div>
+        <div id="settings-user-banner" class="user-only hidden bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded mb-4 text-sm flex items-center gap-2">
+          <i class="fas fa-shield-alt text-amber-600"></i>
+          <span><strong>صلاحية المستخدم (User):</strong> يمكنك عرض الإعدادات والإضافة إليها وتحديثها، مع إيقاف صلاحيات <strong>النسخ</strong> و<strong>الحذف</strong>.</span>
         </div>
 
         <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
@@ -352,7 +356,7 @@
                 <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-sm font-bold text-gray-800">رابط اللوجو أقصى اليمين</label>
-                        <button type="button" onclick="clearLogoInput('right')" class="text-xs text-red-600 hover:text-red-800 font-bold">
+                        <button type="button" onclick="clearLogoInput('right')" class="admin-only text-xs text-red-600 hover:text-red-800 font-bold">
                             <i class="fas fa-times-circle"></i> مسح
                         </button>
                     </div>
@@ -372,7 +376,7 @@
                 <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-sm font-bold text-gray-800">رابط اللوجو أقصى اليسار</label>
-                        <button type="button" onclick="clearLogoInput('left')" class="text-xs text-red-600 hover:text-red-800 font-bold">
+                        <button type="button" onclick="clearLogoInput('left')" class="admin-only text-xs text-red-600 hover:text-red-800 font-bold">
                             <i class="fas fa-times-circle"></i> مسح
                         </button>
                     </div>
@@ -404,7 +408,7 @@
             </div>
         </div>
 
-        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
+        <div id="settings-passwords-card" class="admin-only bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
             <h3 class="font-bold mb-4 text-blue-900">كلمات المرور والصلاحيات</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
@@ -416,7 +420,7 @@
                     <input type="text" id="pass-manger" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">كلمة مرور User (بدون إعدادات)</label>
+                    <label class="block text-sm font-bold mb-1 text-gray-700">كلمة مرور User (إعدادات بدون نسخ أو حذف)</label>
                     <input type="text" id="pass-user" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
                 </div>
             </div>
@@ -425,22 +429,31 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
            <!-- Depts -->
            <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
-             <h3 class="font-bold mb-2 text-blue-900">الأقسام</h3>
+             <div class="flex items-center justify-between mb-2">
+               <h3 class="font-bold text-blue-900">الأقسام</h3>
+               <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
+             </div>
              <textarea id="set-depts" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل قسم في سطر جديد"></textarea>
            </div>
            <!-- Periods -->
            <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
-             <h3 class="font-bold mb-2 text-blue-900">فترات المرور</h3>
+             <div class="flex items-center justify-between mb-2">
+               <h3 class="font-bold text-blue-900">فترات المرور</h3>
+               <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
+             </div>
              <textarea id="set-periods" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل فترة في سطر جديد"></textarea>
            </div>
            <!-- Inspectors -->
            <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
-             <h3 class="font-bold mb-2 text-blue-900">القائمين بالمرور</h3>
+             <div class="flex items-center justify-between mb-2">
+               <h3 class="font-bold text-blue-900">القائمين بالمرور</h3>
+               <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
+             </div>
              <textarea id="set-inspectors" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل اسم في سطر جديد"></textarea>
            </div>
         </div>
 
-        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mt-6">
+        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mt-6 mb-6">
             <h3 class="font-bold mb-2 text-blue-900">إجراءات مكافحة العدوى</h3>
             <table class="w-full text-sm text-right border border-gray-200">
                 <thead class="bg-blue-50 text-blue-900">
@@ -449,7 +462,7 @@
                         <th class="p-2 border border-gray-200">ملاحظة افتراضية</th>
                         <th class="p-2 border border-gray-200">توصية افتراضية</th>
                         <th class="p-2 border border-gray-200">الأقسام المطبقة</th>
-                        <th class="p-2 border border-gray-200 w-10"></th>
+                        <th class="p-2 border border-gray-200 w-12 text-center">إجراء</th>
                     </tr>
                 </thead>
                 <tbody id="proc-table-body">
@@ -457,11 +470,11 @@
                 </tbody>
             </table>
             
-            <div class="flex justify-between items-start mt-4 border-t border-gray-100 pt-4">
+            <div class="flex flex-wrap justify-between items-start mt-4 border-t border-gray-100 pt-4 gap-3">
                <button onclick="addProcRow()" class="text-blue-700 text-sm font-bold hover:underline">+ إضافة إجراء جديد (يدوي)</button>
                
-               <!-- Bulk Import Box -->
-               <div class="bg-gray-100 p-3 rounded border border-gray-300 w-full md:w-1/2 mt-2 md:mt-0">
+               <!-- Bulk Import Box (Admin Only - Copy Permission) -->
+               <div class="admin-only bg-gray-100 p-3 rounded border border-gray-300 w-full md:w-1/2 mt-2 md:mt-0">
                   <h4 class="font-bold text-xs text-gray-700 mb-1 flex items-center gap-1">
                       <i class="fas fa-file-excel text-green-600"></i> نسخ سريع من إكسيل (Bulk Import)
                   </h4>
@@ -614,7 +627,7 @@
                     <i class="fas fa-chart-bar"></i> عرض التقرير
                 </button>
             </div>
-            <button onclick="openCopyMonthModal()" class="manger-hide bg-emerald-700 text-white px-5 py-2 rounded hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
+            <button onclick="openCopyMonthModal()" class="admin-only bg-emerald-700 text-white px-5 py-2 rounded hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
                 <i class="fas fa-copy"></i> نسخ تقرير شهري إلى شهر آخر
             </button>
         </div>
@@ -1075,7 +1088,6 @@
 
     // --- Navigation ---
     function nav(pageId) {
-      if (currentRole === 'user' && pageId === 'settings') return;
       if (currentRole === 'manger' && (pageId === 'settings' || pageId === 'dailyReport')) return;
 
       document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
@@ -1090,6 +1102,12 @@
       document.getElementById('mobileMenu').classList.add('hidden');
 
       if (pageId === 'dashboard') loadDashboard();
+      if (pageId === 'settings') {
+          const banner = document.getElementById('settings-save-banner');
+          if (banner) banner.classList.add('hidden');
+          renderSettingsUI();
+          applyRoleRestrictions();
+      }
       if (pageId === 'dailyReport') initDailyForm();
       if (pageId === 'monthlyReport') initMonthly();
       if (pageId === 'annualReport') initAnnual();
@@ -1133,9 +1151,10 @@
         document.getElementById('login-modal').classList.add('hidden');
         applyRoleRestrictions();
         
-        // Pre-load settings if admin so they are ready
-        if (currentRole === 'admin') {
+        // Pre-load settings UI for roles with settings access (admin & user)
+        if (currentRole === 'admin' || currentRole === 'user') {
             renderSettingsUI();
+            applyRoleRestrictions();
         }
         
         nav('dashboard');
@@ -1145,19 +1164,27 @@
         const navSettings = document.querySelectorAll('.nav-settings');
         const navDaily = document.querySelectorAll('.nav-daily');
         const mangerHide = document.querySelectorAll('.manger-hide');
+        const adminOnly = document.querySelectorAll('.admin-only');
+        const userOnly = document.querySelectorAll('.user-only');
         
         if (currentRole === 'user') {
-            navSettings.forEach(el => el.classList.add('hidden'));
+            navSettings.forEach(el => el.classList.remove('hidden'));
             navDaily.forEach(el => el.classList.remove('hidden'));
             mangerHide.forEach(el => el.classList.remove('hidden'));
+            adminOnly.forEach(el => el.classList.add('hidden'));
+            userOnly.forEach(el => el.classList.remove('hidden'));
         } else if (currentRole === 'manger') {
             navSettings.forEach(el => el.classList.add('hidden'));
             navDaily.forEach(el => el.classList.add('hidden'));
             mangerHide.forEach(el => el.classList.add('hidden'));
+            adminOnly.forEach(el => el.classList.add('hidden'));
+            userOnly.forEach(el => el.classList.add('hidden'));
         } else if (currentRole === 'admin') {
             navSettings.forEach(el => el.classList.remove('hidden'));
             navDaily.forEach(el => el.classList.remove('hidden'));
             mangerHide.forEach(el => el.classList.remove('hidden'));
+            adminOnly.forEach(el => el.classList.remove('hidden'));
+            userOnly.forEach(el => el.classList.add('hidden'));
         }
     }
 
@@ -1201,6 +1228,10 @@
     }
 
     function clearLogoInput(side) {
+      if (currentRole !== 'admin') {
+        showSettingsSaveBanner('عذراً، صلاحية حذف أو مسح الشعارات متاحة لمدير النظام (Admin) فقط.', true);
+        return;
+      }
       const input = document.getElementById(`set-${side}-logo`);
       if (input) {
         input.value = '';
@@ -1296,6 +1327,19 @@
       banner.classList.remove('hidden');
     }
 
+    // Prevent clipboard copy/cut inside Settings for 'user' role (paste remains enabled for Google Drive links)
+    const settingsSectionEl = document.getElementById('settings');
+    if (settingsSectionEl) {
+      ['copy', 'cut'].forEach(evtName => {
+        settingsSectionEl.addEventListener(evtName, function (e) {
+          if (currentRole === 'user') {
+            e.preventDefault();
+            showSettingsSaveBanner('عذراً، صلاحية النسخ أو القص غير متاحة لحساب User.', true);
+          }
+        });
+      });
+    }
+
     function renderSettingsUI() {
       document.getElementById('set-hospital-name').value = settingsData.hospitalName || 'مستشفى المنيا الجامعى للعيون';
       document.getElementById('set-team-signature').value = settingsData.teamSignature || 'فريق مكافحة العدوى';
@@ -1306,10 +1350,16 @@
       updateSettingsLogoPreview('right');
       updateSettingsLogoPreview('left');
       
-      const pwds = settingsData.passwords || { admin: 'admin', manger: 'manger', user: 'user' };
-      document.getElementById('pass-admin').value = pwds.admin;
-      document.getElementById('pass-manger').value = pwds.manger;
-      document.getElementById('pass-user').value = pwds.user;
+      if (currentRole === 'admin') {
+        const pwds = settingsData.passwords || { admin: 'admin', manger: 'manger', user: 'user' };
+        document.getElementById('pass-admin').value = pwds.admin;
+        document.getElementById('pass-manger').value = pwds.manger;
+        document.getElementById('pass-user').value = pwds.user;
+      } else {
+        document.getElementById('pass-admin').value = '';
+        document.getElementById('pass-manger').value = '';
+        document.getElementById('pass-user').value = '';
+      }
 
       document.getElementById('set-depts').value = (settingsData.departments || []).join('\n');
       document.getElementById('set-periods').value = (settingsData.periods || []).join('\n');
@@ -1317,37 +1367,64 @@
       
       const tbody = document.getElementById('proc-table-body');
       tbody.innerHTML = '';
-      (settingsData.procedures || []).forEach((proc, idx) => {
-        addProcRow(proc.name, proc.note, proc.rec, proc.depts);
+      (settingsData.procedures || []).forEach((proc) => {
+        addProcRow(proc.name, proc.note, proc.rec, proc.depts, true);
       });
     }
 
-    function addProcRow(name='', note='', rec='', depts=[]) {
+    function removeProcedureRow(btn) {
+      const tr = btn.closest('tr');
+      if (!tr) return;
+      if (currentRole !== 'admin' && tr.dataset.existing === 'true') {
+        showSettingsSaveBanner('عذراً، صلاحية حذف الإجراءات المسجلة متاحة لمدير النظام (Admin) فقط.', true);
+        return;
+      }
+      tr.remove();
+    }
+
+    function addProcRow(name='', note='', rec='', depts=[], isExisting=false) {
       const tbody = document.getElementById('proc-table-body');
       const tr = document.createElement('tr');
       tr.className = "hover:bg-gray-50";
+      tr.dataset.existing = isExisting ? 'true' : 'false';
       
       let deptsHtml = `<div class="bg-white border border-gray-400 p-2 rounded text-xs checkbox-list proc-depts-container h-24 overflow-y-auto">`;
-      settingsData.departments.forEach(dept => {
+      (settingsData.departments || []).forEach(dept => {
           const isChecked = (depts && depts.includes(dept)) ? 'checked' : '';
           deptsHtml += `<label class="flex items-center mb-1"><input type="checkbox" value="${dept}" ${isChecked} class="mr-1 dept-checkbox">${dept}</label>`;
       });
       deptsHtml += `</div>`;
 
+      let actionCellHtml = '';
+      if (currentRole === 'admin') {
+        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="text-red-500 hover:text-red-700" title="حذف الإجراء"><i class="fas fa-trash"></i></button>`;
+      } else if (isExisting) {
+        actionCellHtml = `<span class="text-gray-400 text-xs inline-block py-1" title="الحذف مغلق لصلاحية User"><i class="fas fa-lock"></i></span>`;
+      } else {
+        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="text-gray-500 hover:text-gray-700 text-[11px] font-bold" title="إلغاء السطر الجديد قبل الحفظ">إلغاء</button>`;
+      }
+
       tr.innerHTML = `
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-name bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" value="${name}"></td>
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-note bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" value="${note}"></td>
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-rec bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" value="${rec}"></td>
+        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-name bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
+        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-note bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
+        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-rec bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
         <td class="p-2 border border-gray-200 align-top w-48">${deptsHtml}</td>
-        <td class="p-2 border border-gray-200 align-top text-center"><button onclick="this.closest('tr').remove()" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></td>
+        <td class="p-2 border border-gray-200 align-top text-center">${actionCellHtml}</td>
       `;
+      tr.querySelector('.proc-name').value = name || '';
+      tr.querySelector('.proc-note').value = note || '';
+      tr.querySelector('.proc-rec').value = rec || '';
       tbody.appendChild(tr);
     }
     
     function importBulkProcedures() {
+      if (currentRole !== 'admin') {
+        showSettingsSaveBanner('عذراً، صلاحية النسخ السريع متاحة لمدير النظام (Admin) فقط.', true);
+        return;
+      }
       const raw = document.getElementById('bulk-proc-input').value;
       if (!raw.trim()) {
-        alert("الرجاء لصق البيانات أولاً");
+        showSettingsSaveBanner("الرجاء لصق البيانات أولاً", true);
         return;
       }
       
@@ -1365,36 +1442,91 @@
           const rec  = cols[2] ? cols[2].trim() : '';
           
           if (name) {
-              addProcRow(name, note, rec, []); // Empty depts initially means it applies to all until unchecked, or leave empty
+              addProcRow(name, note, rec, [], false);
               count++;
           }
       });
       
       document.getElementById('bulk-proc-input').value = '';
-      alert(`تم إضافة ${count} إجراء بنجاح. راجع القائمة ثم اضغط 'حفظ التغييرات'.`);
+      showSettingsSaveBanner(`تم إضافة ${count} إجراء بنجاح. راجع القائمة ثم اضغط 'حفظ التغييرات'.`);
     }
 
     function saveSettings() {
+      if (currentRole !== 'admin' && currentRole !== 'user') return;
+
       const sanitizePass = (val) => val.trim().replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
-      const newSettings = {
-        hospitalName: document.getElementById('set-hospital-name').value.trim() || 'مستشفى المنيا الجامعى للعيون',
-        teamSignature: document.getElementById('set-team-signature').value.trim() || 'فريق مكافحة العدوى',
-        managerSignature: document.getElementById('set-manager-signature').value.trim() || 'مدير عام المستشفى',
-        rightLogoUrl: document.getElementById('set-right-logo').value.trim(),
-        leftLogoUrl: document.getElementById('set-left-logo').value.trim(),
-        passwords: {
+      const newDepts = document.getElementById('set-depts').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const newPeriods = document.getElementById('set-periods').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const newInspectors = document.getElementById('set-inspectors').value.split('\n').map(x => x.trim()).filter(Boolean);
+      const rightLogoVal = document.getElementById('set-right-logo').value.trim();
+      const leftLogoVal = document.getElementById('set-left-logo').value.trim();
+
+      // Enforce No-Delete Governance for 'user' role
+      if (currentRole === 'user') {
+        if ((settingsData.rightLogoUrl || '').trim() && !rightLogoVal) {
+          showSettingsSaveBanner('عذراً، صلاحية حذف الشعار الأيمن غير متاحة لحساب User (يمكنك استبدال الرابط فقط).', true);
+          return;
+        }
+        if ((settingsData.leftLogoUrl || '').trim() && !leftLogoVal) {
+          showSettingsSaveBanner('عذراً، صلاحية حذف الشعار الأيسر غير متاحة لحساب User (يمكنك استبدال الرابط فقط).', true);
+          return;
+        }
+
+        const deletedDepts = (settingsData.departments || []).filter(d => !newDepts.includes(d));
+        if (deletedDepts.length > 0) {
+          showSettingsSaveBanner(`عذراً، صلاحية الحذف غير متاحة لحساب User — لا يمكن حذف الأقسام المسجلة مسبقاً: (${deletedDepts.join('، ')})`, true);
+          return;
+        }
+
+        const deletedPeriods = (settingsData.periods || []).filter(p => !newPeriods.includes(p));
+        if (deletedPeriods.length > 0) {
+          showSettingsSaveBanner(`عذراً، صلاحية الحذف غير متاحة لحساب User — لا يمكن حذف فترات المرور المسجلة مسبقاً: (${deletedPeriods.join('، ')})`, true);
+          return;
+        }
+
+        const deletedInspectors = (settingsData.inspectors || []).filter(i => !newInspectors.includes(i));
+        if (deletedInspectors.length > 0) {
+          showSettingsSaveBanner(`عذراً، صلاحية الحذف غير متاحة لحساب User — لا يمكن حذف القائمين بالمرور المسجلين مسبقاً: (${deletedInspectors.join('، ')})`, true);
+          return;
+        }
+
+        const existingRows = document.querySelectorAll('#proc-table-body tr[data-existing="true"]');
+        if (existingRows.length < (settingsData.procedures || []).length) {
+          showSettingsSaveBanner('عذراً، صلاحية حذف الإجراءات المسجلة مسبقاً غير متاحة لحساب User.', true);
+          return;
+        }
+        for (const tr of existingRows) {
+          const procNameVal = tr.querySelector('.proc-name').value.trim();
+          if (!procNameVal) {
+            showSettingsSaveBanner('عذراً، لا يمكن حذف أو تفريغ اسم إجراء مسجل مسبقاً (صلاحية الحذف مغلقة لحساب User).', true);
+            return;
+          }
+        }
+      }
+
+      const resolvedPasswords = currentRole === 'admin'
+        ? {
             admin: sanitizePass(document.getElementById('pass-admin').value) || 'admin',
             manger: sanitizePass(document.getElementById('pass-manger').value) || 'manger',
             user: sanitizePass(document.getElementById('pass-user').value) || 'user'
-        },
-        departments: document.getElementById('set-depts').value.split('\n').filter(x=>x.trim()),
-        periods: document.getElementById('set-periods').value.split('\n').filter(x=>x.trim()),
-        inspectors: document.getElementById('set-inspectors').value.split('\n').filter(x=>x.trim()),
+          }
+        : (settingsData.passwords || { admin: 'admin', manger: 'manger', user: 'user' });
+
+      const newSettings = {
+        hospitalName: document.getElementById('set-hospital-name').value.trim() || settingsData.hospitalName || 'مستشفى المنيا الجامعى للعيون',
+        teamSignature: document.getElementById('set-team-signature').value.trim() || settingsData.teamSignature || 'فريق مكافحة العدوى',
+        managerSignature: document.getElementById('set-manager-signature').value.trim() || settingsData.managerSignature || 'مدير عام المستشفى',
+        rightLogoUrl: rightLogoVal,
+        leftLogoUrl: leftLogoVal,
+        passwords: resolvedPasswords,
+        departments: newDepts,
+        periods: newPeriods,
+        inspectors: newInspectors,
         procedures: []
       };
 
       document.querySelectorAll('#proc-table-body tr').forEach(tr => {
-        const name = tr.querySelector('.proc-name').value;
+        const name = tr.querySelector('.proc-name').value.trim();
         if (!name) return;
         const selectedDepts = [];
         tr.querySelectorAll('.dept-checkbox:checked').forEach(cb => selectedDepts.push(cb.value));
@@ -1411,11 +1543,12 @@
         loading(false);
         settingsData = newSettings;
         renderSettingsUI();
-        showSettingsSaveBanner('تم حفظ الإعدادات وشعارات الترويسة بنجاح');
+        applyRoleRestrictions();
+        showSettingsSaveBanner('تم حفظ الإعدادات بنجاح');
       }).withFailureHandler(e => {
         loading(false);
         showSettingsSaveBanner('خطأ أثناء حفظ الإعدادات: ' + (e.message || e), true);
-      }).saveSettingsData(newSettings);
+      }).saveSettingsData(newSettings, currentRole);
     }
 
     // --- Daily Report Logic ---
@@ -1670,7 +1803,7 @@
                     <i class="fas fa-file-word"></i> تصدير Word
                 </button>
                 ${type === 'monthly' ? `
-                <button onclick="openCopyMonthModal('${dateVal}')" class="manger-hide bg-emerald-700 text-white px-5 py-2 rounded hover:bg-emerald-800 shadow flex items-center gap-2 transition">
+                <button onclick="openCopyMonthModal('${dateVal}')" class="admin-only bg-emerald-700 text-white px-5 py-2 rounded hover:bg-emerald-800 shadow flex items-center gap-2 transition">
                     <i class="fas fa-copy"></i> نسخ هذا الشهر إلى شهر آخر
                 </button>
                 ` : ''}
@@ -1754,7 +1887,7 @@
     }
 
     function openCopyMonthModal(prefillSource) {
-        if (currentRole === 'manger') return;
+        if (currentRole !== 'admin') return;
         const currentPicked = prefillSource || document.getElementById('month-picker').value;
         const srcInput = document.getElementById('copy-source-month');
         const tgtInput = document.getElementById('copy-target-month');
@@ -1780,7 +1913,7 @@
     }
 
     function submitCopyMonthlyReport() {
-        if (currentRole === 'manger') return;
+        if (currentRole !== 'admin') return;
 
         const sourceMonth = document.getElementById('copy-source-month').value;
         const targetMonth = document.getElementById('copy-target-month').value;
@@ -1827,7 +1960,7 @@
             submitBtn.innerHTML = origBtnHtml;
             const errMsg = err && err.message ? err.message : String(err);
             showCopyModalError(errMsg);
-        }).copyMonthlyReport(sourceMonth, targetMonth, replaceExisting);
+        }).copyMonthlyReport(sourceMonth, targetMonth, replaceExisting, currentRole);
     }
 
     // --- Archive Logic ---
