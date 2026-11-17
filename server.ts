@@ -21,16 +21,16 @@ async function start() {
     // Serve production static assets
     app.use(express.static(path.join(__dirname, 'dist')));
     
-    // SPA fallback
-    app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api')) {
+    // SPA fallback: In Express 5 / path-to-regexp v8, catch-all middleware without path string avoids PathError
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path.startsWith('/api')) {
         return next();
       }
       res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   }
 
-  const port = 3000;
+  const port = Number(process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`Server is running at http://localhost:${port} in ${isProduction ? 'production' : 'development'} mode`);
   });

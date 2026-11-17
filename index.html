@@ -17,12 +17,254 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&display=swap');
-    body { font-family: 'Tajawal', sans-serif; background-color: #f9fafb; }
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --border-subtle: #E2E8F0;
+      --color-primary: #0D9488;
+      --color-primary-hover: #0F766E;
+      --color-secondary: #0284C7;
+      --status-ok-bg: #DCFCE7;
+      --status-ok-fg: #10B981;
+      --status-warn-bg: #FEF3C7;
+      --status-warn-fg: #F59E0B;
+      --status-crit-bg: #FEE2E2;
+      --status-crit-fg: #EF4444;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+      color: #0F172A;
+    }
+
+    .font-tabular,
+    .tabular-nums {
+      font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Screen-Only Clinical Calm & Bento Design System */
+    @media screen {
+      body {
+        background-color: var(--bg-canvas);
+      }
+
+      .clinical-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+
+      .clinical-topbar {
+        background-color: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .clinical-search-pill {
+        background-color: #F1F5F9;
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        transition: border-color 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out;
+      }
+
+      .clinical-search-pill:focus-within {
+        background-color: #FFFFFF;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+      }
+
+      .clinical-btn-primary {
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        transition: background-color 200ms ease-out, transform 200ms ease-out, box-shadow 200ms ease-out;
+      }
+      .clinical-btn-primary:hover {
+        background-color: var(--color-primary-hover);
+      }
+      .clinical-btn-primary:hover .action-icon {
+        transform: translateY(-2px);
+      }
+
+      .clinical-btn-secondary {
+        background-color: var(--color-secondary);
+        color: #FFFFFF;
+        transition: background-color 200ms ease-out, transform 200ms ease-out;
+      }
+      .clinical-btn-secondary:hover {
+        background-color: #0369A1;
+      }
+
+      .clinical-input {
+        background-color: #F8FAFC;
+        border: 1px solid #CBD5E1;
+        color: #0F172A;
+        border-radius: 10px;
+        transition: border-color 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out;
+      }
+      .clinical-input:focus {
+        background-color: #FFFFFF;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+        outline: none;
+      }
+
+      /* 3. Navigation & Action Icons Micro-Interaction (250ms ease-out) */
+      .nav-item {
+        color: #475569;
+        border-radius: 12px;
+        transition: background-color 250ms ease-out, color 250ms ease-out;
+      }
+      .nav-item .nav-icon {
+        color: #64748B;
+        transition: color 250ms ease-out, transform 250ms ease-out;
+      }
+      .nav-item:hover {
+        background-color: #F0FDFA;
+        color: #0F172A;
+      }
+      .nav-item:hover .nav-icon,
+      .nav-item.nav-active .nav-icon {
+        color: var(--color-primary);
+        transform: translateY(-2px);
+      }
+      .nav-item.nav-active {
+        background-color: #CCFBF1;
+        color: #0F766E;
+        font-weight: 700;
+      }
+      .action-icon {
+        transition: color 250ms ease-out, transform 250ms ease-out;
+      }
+
+      /* 1. Checklist & Status Completion Animation (stroke-dashoffset + scale spring) */
+      .status-badge-morph {
+        transition: background-color 250ms ease-out, border-color 250ms ease-out, transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .status-badge-morph.is-completed {
+        background-color: var(--status-ok-bg);
+        border-color: var(--status-ok-fg);
+        color: var(--status-ok-fg);
+        animation: checkBounce 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .status-badge-morph.is-completed .check-path {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+        animation: checkDraw 260ms ease-out 60ms forwards;
+      }
+      .status-badge-morph.is-noncompliant {
+        background-color: var(--status-crit-bg);
+        border-color: var(--status-crit-fg);
+        color: var(--status-crit-fg);
+      }
+      .status-badge-morph.is-pending {
+        background-color: #F1F5F9;
+        border-color: #CBD5E1;
+        color: #94A3B8;
+      }
+
+      @keyframes checkDraw {
+        from { stroke-dashoffset: 24; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes checkBounce {
+        0% { transform: scale(0.92); }
+        60% { transform: scale(1.12); }
+        100% { transform: scale(1); }
+      }
+
+      /* 2. Notification & Alert Bell Concentric Pulse Ring */
+      .bell-btn {
+        position: relative;
+      }
+      .bell-pulse-ring {
+        position: absolute;
+        inset: -2px;
+        border-radius: 9999px;
+        border: 2px solid rgba(13, 148, 136, 0.55);
+        pointer-events: none;
+        animation: bellPulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+      .bell-btn.is-acknowledged .bell-pulse-ring,
+      .bell-btn:not(.has-alerts) .bell-pulse-ring {
+        display: none;
+        animation: none;
+      }
+      @keyframes bellPulseRing {
+        0% { transform: scale(0.88); opacity: 0.85; }
+        70% { transform: scale(1.38); opacity: 0; }
+        100% { transform: scale(1.38); opacity: 0; }
+      }
+
+      /* 4. Data & Sparkline Loading (600ms stroke-dashoffset) */
+      .sparkline-path {
+        stroke-dasharray: 240;
+        stroke-dashoffset: 240;
+      }
+      .sparkline-path.is-animated {
+        animation: sparklineDraw 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      @keyframes sparklineDraw {
+        from { stroke-dashoffset: 240; }
+        to { stroke-dashoffset: 0; }
+      }
+
+      /* 5. Medical Loading State (ECG Heartbeat + Shield Stroke) */
+      .ecg-stroke {
+        stroke-dasharray: 120;
+        stroke-dashoffset: 120;
+        animation: ecgPulse 1.4s ease-in-out infinite;
+      }
+      .shield-pulse {
+        animation: shieldBreath 1.8s ease-in-out infinite;
+      }
+      @keyframes ecgPulse {
+        0% { stroke-dashoffset: 120; opacity: 0.4; }
+        50% { stroke-dashoffset: 0; opacity: 1; }
+        100% { stroke-dashoffset: -120; opacity: 0.4; }
+      }
+      @keyframes shieldBreath {
+        0%, 100% { transform: scale(1); opacity: 0.9; }
+        50% { transform: scale(1.05); opacity: 1; }
+      }
+
+      /* Semantic Soft Pill Badges */
+      .badge-compliant {
+        background-color: var(--status-ok-bg);
+        color: var(--status-ok-fg);
+      }
+      .badge-warning {
+        background-color: var(--status-warn-bg);
+        color: var(--status-warn-fg);
+      }
+      .badge-critical {
+        background-color: var(--status-crit-bg);
+        color: var(--status-crit-fg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     
-    /* Print Styles */
+    /* Print Styles (Strictly Isolated & Preserved) */
     @media print {
-      /* 1. Global Resets for Print */
+      /* 1. Freeze all animations, transitions, and transforms */
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+
+      /* 2. Global Resets for Print */
       @page { margin: 5mm; size: auto; } /* Narrow Margins */
 
       html, body { 
@@ -31,11 +273,12 @@
         margin: 0 !important; 
         padding: 0 !important;
         width: 100% !important;
-        background-color: white !important;
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
       }
       
-      /* 2. Hide UI Navigation, Helpers & Default App Favicon in Print/PDF */
-      .no-print, #sidebar, #mobileMenu, #archive-filter-input, #loading, img[src*="favicon"] { 
+      /* 3. Hide UI Navigation, Helpers & Default App Favicon in Print/PDF */
+      .no-print, #sidebar, #mobileMenu, #clinical-topbar, #alerts-popover, #clinical-toast, #archive-filter-input, #loading, img[src*="favicon"] { 
         display: none !important; 
       }
 
@@ -71,7 +314,7 @@
         print-color-adjust: exact !important;
       }
       
-      /* 3. Reset Layout Containers */
+      /* 4. Reset Layout Containers */
       div.flex.h-screen.overflow-hidden,
       div.fixed.inset-0.flex.overflow-hidden {
         position: static !important;
@@ -87,9 +330,18 @@
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
+        background-color: #FFFFFF !important;
       }
 
-      /* 4. Section Visibility */
+      .clinical-card {
+        background-color: #FFFFFF !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      /* 5. Section Visibility */
       .page-section:not(.hidden) {
         display: block !important;
       }
@@ -98,7 +350,7 @@
         display: none !important;
       }
 
-      /* 5. Page Break Logic */
+      /* 6. Page Break Logic */
       .page-break { 
           page-break-after: always !important; 
           break-after: page !important; 
@@ -121,7 +373,7 @@
           break-inside: avoid;
       }
 
-      /* 6. Table Optimizations */
+      /* 7. Table Optimizations */
       table { 
           border-collapse: collapse !important; 
           width: 100% !important; 
@@ -138,19 +390,18 @@
           background-color: #f3f4f6 !important; 
           color: #000 !important;
           border-bottom: 1px solid #000 !important;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+      }
+
+      .badge-compliant, .badge-warning, .badge-critical {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
       }
       
-      .shadow-md, .shadow, .shadow-lg, .shadow-xl { box-shadow: none !important; }
+      .shadow-md, .shadow, .shadow-lg, .shadow-xl, .shadow-sm { box-shadow: none !important; }
       .border { border: 1px solid #ccc !important; }
     }
-    
-    /* Loader */
-    .loader {
-      border: 4px solid #f3f3f3; border-top: 4px solid #1e3a8a; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite;
-    }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
     /* Custom Scroll for Checkbox list */
     .checkbox-list::-webkit-scrollbar { width: 6px; }
@@ -188,333 +439,495 @@
   </style>
 <link rel="stylesheet" href="/index.css">
 </head>
-<body class="text-gray-800">
+<body class="text-slate-900">
 
   <!-- Sidebar / Navigation -->
   <div class="fixed inset-0 flex overflow-hidden">
     
-    <!-- Sidebar -->
-    <aside class="w-64 bg-blue-900 text-white flex-shrink-0 hidden md:flex flex-col no-print transition-all duration-300 shadow-xl" id="sidebar">
-      <div class="p-4 flex items-center justify-center font-bold text-xl border-b border-blue-800 gap-2.5">
-        <img src="/favicon.svg" alt="شعار مكافحة العدوى" class="w-8 h-8 object-contain drop-shadow">
-        <span>مكافحة العدوى</span>
+    <!-- Clinical Sidebar -->
+    <aside class="w-64 bg-white border-l border-slate-200 flex-shrink-0 hidden md:flex flex-col no-print" id="sidebar">
+      <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-200">
+        <div class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+          <img src="/favicon.svg" alt="شعار مكافحة العدوى" class="w-6 h-6 object-contain">
+        </div>
+        <span class="font-bold text-base text-slate-900 whitespace-nowrap">مكافحة العدوى</span>
       </div>
-      <nav class="flex-1 overflow-y-auto py-4 flex flex-col">
-        <button onclick="nav('dashboard')" class="w-full text-right py-3 px-6 hover:bg-blue-800 transition border-l-4 border-transparent hover:border-blue-300"><i class="fas fa-chart-pie ml-3 w-6"></i> لوحة التحكم</button>
-        <button onclick="nav('dailyReport')" class="nav-daily w-full text-right py-3 px-6 hover:bg-blue-800 transition border-l-4 border-transparent hover:border-blue-300"><i class="fas fa-calendar-day ml-3 w-6"></i> تقرير يومي</button>
-        <button onclick="nav('monthlyReport')" class="w-full text-right py-3 px-6 hover:bg-blue-800 transition border-l-4 border-transparent hover:border-blue-300"><i class="fas fa-calendar-alt ml-3 w-6"></i> تقارير شهرية</button>
-        <button onclick="nav('annualReport')" class="w-full text-right py-3 px-6 hover:bg-blue-800 transition border-l-4 border-transparent hover:border-blue-300"><i class="fas fa-calendar ml-3 w-6"></i> تقرير سنوي</button>
-        <button onclick="nav('archive')" class="w-full text-right py-3 px-6 hover:bg-blue-800 transition border-l-4 border-transparent hover:border-blue-300"><i class="fas fa-box-archive ml-3 w-6"></i> الأرشيف</button>
-        <button onclick="nav('settings')" class="nav-settings w-full text-right py-3 px-6 hover:bg-blue-800 transition text-yellow-300"><i class="fas fa-cog ml-3 w-6"></i> الإعدادات</button>
-        <div class="mt-auto pt-4 border-t border-blue-800">
-            <button onclick="logout()" class="w-full text-right py-3 px-6 hover:bg-red-800 transition text-red-300"><i class="fas fa-sign-out-alt ml-3 w-6"></i> تسجيل خروج</button>
+      <nav class="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
+        <button data-nav="dashboard" onclick="nav('dashboard')" class="nav-item nav-active w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-chart-pie nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">لوحة التحكم</span>
+        </button>
+        <button data-nav="dailyReport" onclick="nav('dailyReport')" class="nav-item nav-daily w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-calendar-day nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">تقرير يومي</span>
+        </button>
+        <button data-nav="monthlyReport" onclick="nav('monthlyReport')" class="nav-item w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-calendar-alt nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">تقارير شهرية</span>
+        </button>
+        <button data-nav="annualReport" onclick="nav('annualReport')" class="nav-item w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-calendar nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">تقرير سنوي</span>
+        </button>
+        <button data-nav="archive" onclick="nav('archive')" class="nav-item w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-box-archive nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">الأرشيف</span>
+        </button>
+        <button data-nav="settings" onclick="nav('settings')" class="nav-item nav-settings w-full text-right py-2.5 px-3.5 flex items-center gap-3 text-sm font-semibold">
+          <i class="fas fa-sliders-h nav-icon w-5 text-center"></i>
+          <span class="whitespace-nowrap">الإعدادات</span>
+        </button>
+        <div class="mt-auto pt-3 border-t border-slate-200">
+            <button onclick="logout()" class="w-full text-right py-2.5 px-3.5 rounded-xl hover:bg-red-50 transition text-red-600 flex items-center gap-3 text-sm font-semibold">
+              <i class="fas fa-sign-out-alt w-5 text-center"></i>
+              <span class="whitespace-nowrap">تسجيل خروج</span>
+            </button>
         </div>
       </nav>
     </aside>
 
     <!-- Mobile Header -->
-    <div class="md:hidden fixed w-full bg-blue-900 text-white z-50 flex justify-between items-center p-3 px-4 no-print shadow-md">
-       <span class="font-bold flex items-center gap-2">
-         <img src="/favicon.svg" alt="شعار مكافحة العدوى" class="w-7 h-7 object-contain drop-shadow">
+    <div class="md:hidden fixed top-0 left-0 right-0 h-14 clinical-topbar z-50 flex justify-between items-center px-4 no-print">
+       <span class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+         <img src="/favicon.svg" alt="شعار مكافحة العدوى" class="w-6 h-6 object-contain">
          <span>مكافحة العدوى</span>
        </span>
-       <button onclick="document.getElementById('mobileMenu').classList.toggle('hidden')"><i class="fas fa-bars text-lg"></i></button>
+       <div class="flex items-center gap-2">
+         <button type="button" onclick="toggleAlertsPopover()" class="bell-btn w-9 h-9 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center relative" aria-label="التنبيهات">
+           <span class="bell-pulse-ring"></span>
+           <i class="fas fa-bell text-sm"></i>
+         </button>
+         <button onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center" aria-label="القائمة">
+           <i class="fas fa-bars text-base"></i>
+         </button>
+       </div>
     </div>
-    <div id="mobileMenu" class="hidden fixed top-14 left-0 w-full bg-blue-800 text-white z-40 no-print shadow-lg">
-        <button onclick="nav('dashboard')" class="block w-full text-right p-4 border-b border-blue-700">لوحة التحكم</button>
-        <button onclick="nav('dailyReport')" class="nav-daily block w-full text-right p-4 border-b border-blue-700">تقرير يومي</button>
-        <button onclick="nav('monthlyReport')" class="block w-full text-right p-4 border-b border-blue-700">تقارير شهرية</button>
-        <button onclick="nav('annualReport')" class="block w-full text-right p-4 border-b border-blue-700">تقرير سنوي</button>
-        <button onclick="nav('archive')" class="block w-full text-right p-4 border-b border-blue-700">الأرشيف</button>
-        <button onclick="nav('settings')" class="nav-settings block w-full text-right p-4 border-b border-blue-700 text-yellow-300">الإعدادات</button>
-        <button onclick="logout()" class="block w-full text-right p-4 text-red-300">تسجيل خروج</button>
+    <div id="mobileMenu" class="hidden md:hidden fixed top-14 left-0 right-0 bg-white border-b border-slate-200 text-slate-800 z-40 no-print shadow-lg p-2 space-y-1">
+        <button data-nav="dashboard" onclick="nav('dashboard')" class="nav-item block w-full text-right p-3 text-sm font-semibold">لوحة التحكم</button>
+        <button data-nav="dailyReport" onclick="nav('dailyReport')" class="nav-item nav-daily block w-full text-right p-3 text-sm font-semibold">تقرير يومي</button>
+        <button data-nav="monthlyReport" onclick="nav('monthlyReport')" class="nav-item block w-full text-right p-3 text-sm font-semibold">تقارير شهرية</button>
+        <button data-nav="annualReport" onclick="nav('annualReport')" class="nav-item block w-full text-right p-3 text-sm font-semibold">تقرير سنوي</button>
+        <button data-nav="archive" onclick="nav('archive')" class="nav-item block w-full text-right p-3 text-sm font-semibold">الأرشيف</button>
+        <button data-nav="settings" onclick="nav('settings')" class="nav-item nav-settings block w-full text-right p-3 text-sm font-semibold">الإعدادات</button>
+        <button onclick="logout()" class="block w-full text-right p-3 text-sm font-semibold text-red-600 border-t border-slate-100">تسجيل خروج</button>
     </div>
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col overflow-auto bg-gray-50 pt-16 md:pt-0" id="main-content">
+    <main class="flex-1 flex flex-col overflow-auto pt-14 md:pt-0" id="main-content">
+
+      <!-- Sticky Clinical Top Bar (Desktop) -->
+      <header id="clinical-topbar" class="hidden md:flex sticky top-0 z-30 h-16 clinical-topbar px-6 items-center justify-between gap-6 no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <h2 id="topbar-page-title" class="text-base font-bold text-slate-900 whitespace-nowrap">لوحة التحكم</h2>
+          <span aria-hidden="true" class="text-slate-300">/</span>
+          <span id="topbar-role-label" class="text-xs font-semibold text-slate-500 whitespace-nowrap">الجودة الطبية</span>
+        </div>
+
+        <form onsubmit="handleTopbarSearch(event)" class="flex-1 max-w-md">
+          <div class="clinical-search-pill flex items-center px-3.5 py-1.5 gap-2">
+            <i class="fas fa-search text-slate-400 text-xs"></i>
+            <input type="search" id="topbar-search-input" placeholder="ابحث في الأرشيف أو الأقسام..." class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+          </div>
+        </form>
+
+        <div class="flex items-center gap-3 shrink-0 relative">
+          <button type="button" id="alert-bell-btn" onclick="toggleAlertsPopover()" class="bell-btn w-10 h-10 rounded-full bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 flex items-center justify-center transition" aria-label="تنبيهات الالتزام">
+            <span class="bell-pulse-ring"></span>
+            <i class="fas fa-bell action-icon text-sm"></i>
+            <span id="alert-bell-count" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold font-tabular flex items-center justify-center">0</span>
+          </button>
+
+          <button type="button" onclick="nav('dailyReport')" class="nav-daily clinical-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap shrink-0">
+            <i class="fas fa-plus action-icon"></i>
+            <span>تقرير يومي جديد</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compliance Alerts Popover -->
+      <div id="alerts-popover" class="hidden fixed top-16 left-4 md:left-6 w-80 clinical-card p-4 z-50 no-print shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
+          <span class="font-bold text-sm text-slate-900">تنبيهات الالتزام الشهري</span>
+          <button type="button" onclick="document.getElementById('alerts-popover').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs px-1.5 py-0.5">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div id="alerts-popover-body" class="space-y-2 text-xs text-slate-600 max-h-64 overflow-y-auto">
+          <p class="text-slate-500 py-3 text-center">جاري تحليل مؤشرات الأقسام...</p>
+        </div>
+      </div>
+
+      <!-- Non-Blocking Clinical Toast -->
+      <div id="clinical-toast" class="hidden fixed bottom-5 left-5 z-[150] max-w-sm clinical-card px-4 py-3 shadow-lg flex items-center gap-3 no-print">
+        <i id="clinical-toast-icon" class="fas fa-info-circle text-teal-600 text-base"></i>
+        <span id="clinical-toast-text" class="text-xs font-bold text-slate-800"></span>
+      </div>
       
-      <!-- Loading Indicator -->
-      <div id="loading" class="hidden fixed inset-0 bg-black bg-opacity-30 z-[100] flex justify-center items-center">
-        <div class="bg-white p-5 rounded-lg shadow-lg flex flex-col items-center">
-          <div class="loader mb-2"></div>
-          <p class="text-blue-900 font-bold">جاري المعالجة...</p>
+      <!-- 5. Medical Loading Indicator (ECG Heartbeat + Shield SVG) -->
+      <div id="loading" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-xs z-[100] flex justify-center items-center no-print">
+        <div class="clinical-card p-6 flex flex-col items-center min-w-[200px]">
+          <div class="w-16 h-16 mb-3 flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-16 h-16 shield-pulse" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6L12 14V30C12 43.25 20.53 55.26 32 58C43.47 55.26 52 43.25 52 30V14L32 6Z" fill="#F0FDFA" stroke="#0D9488" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M16 33H24L27.5 24L32.5 41L36.5 29L39 33H48" stroke="#0D9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ecg-stroke"/>
+            </svg>
+          </div>
+          <p class="text-slate-900 font-bold text-sm">جاري المعالجة الطبية...</p>
         </div>
       </div>
 
       <!-- Login Modal -->
-      <div id="login-modal" class="hidden fixed inset-0 bg-gray-900 z-[200] flex justify-center items-center p-4">
-        <div class="bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full p-6 border-t-4 border-blue-500 text-center">
-           <div class="w-16 h-16 mx-auto mb-3 bg-blue-950 p-2.5 rounded-full border border-blue-700 shadow-inner flex items-center justify-center">
+      <div id="login-modal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[200] flex justify-center items-center p-4 no-print">
+        <div class="clinical-card max-w-sm w-full p-7 text-center shadow-2xl">
+           <div class="w-16 h-16 mx-auto mb-4 bg-teal-50 p-3 rounded-2xl border border-teal-100 flex items-center justify-center">
              <img src="/favicon.svg" alt="شعار مكافحة العدوى" class="w-full h-full object-contain">
            </div>
-           <h3 class="text-xl font-bold mb-1 text-white">تسجيل الدخول</h3>
-           <p class="mb-4 text-xs text-blue-200">نظام تقارير مكافحة العدوى</p>
-           <input type="password" id="login-pass-input" class="w-full border border-gray-600 bg-gray-700 text-white placeholder-gray-400 p-2 rounded mb-4 text-center focus:outline-none focus:border-blue-400" placeholder="كلمة المرور">
-           <button onclick="submitLogin()" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-500 transition">دخول</button>
+           <h3 class="text-xl font-bold mb-1 text-slate-900">تسجيل الدخول</h3>
+           <p class="mb-5 text-xs text-slate-500">نظام تقارير الجودة ومكافحة العدوى</p>
+           <div id="login-error-msg" class="hidden mb-3 p-2.5 rounded-xl badge-critical text-xs font-bold"></div>
+           <input type="password" id="login-pass-input" class="clinical-input w-full p-3 mb-4 text-center text-sm" placeholder="أدخل كلمة المرور">
+           <button onclick="submitLogin()" class="clinical-btn-primary w-full py-2.5 rounded-xl font-bold text-sm">دخول للنظام</button>
         </div>
       </div>
 
       <!-- PAGES -->
 
       <!-- 1. DASHBOARD -->
-      <section id="dashboard" class="page-section p-6">
-        <h2 class="text-2xl font-bold mb-6 text-blue-900 border-b border-gray-200 pb-2">لوحة التحكم (Dashboard)</h2>
+      <section id="dashboard" class="page-section p-4 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-slate-900">لوحة التحكم</h2>
+            <p class="text-xs text-slate-500 mt-0.5">متابعة مؤشرات الالتزام بمعايير مكافحة العدوى</p>
+          </div>
+          <button onclick="window.print()" class="manger-hide clinical-btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap">
+            <i class="fas fa-print action-icon"></i>
+            <span>طباعة / حفظ PDF</span>
+          </button>
+        </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 border-r-4 border-r-blue-600">
-            <h3 class="text-gray-500 text-sm font-bold">متوسط الالتزام اليوم</h3>
-            <p class="text-3xl font-bold text-blue-700 mt-2" id="dash-daily-val">--%</p>
+        <!-- Bento KPI Grid (gap-3 mobile, gap-4 desktop) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-5">
+          <!-- KPI 1: Daily -->
+          <div class="clinical-card p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold text-slate-500 block">متوسط الالتزام اليوم</span>
+                <p class="text-3xl font-bold text-slate-900 mt-1 font-tabular" id="dash-daily-val">--%</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i class="fas fa-calendar-check text-base"></i>
+              </div>
+            </div>
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="dash-daily-bar" class="h-full bg-[#0D9488] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-400">معدل التطابق اليومي</span>
+              <svg viewBox="0 0 100 28" class="w-24 h-7 overflow-visible" aria-hidden="true">
+                <path id="spark-daily" d="M2 22 L25 18 L50 14 L75 16 L98 8" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sparkline-path"/>
+              </svg>
+            </div>
           </div>
-          <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 border-r-4 border-r-emerald-500">
-            <h3 class="text-gray-500 text-sm font-bold">متوسط الالتزام هذا الشهر</h3>
-            <p class="text-3xl font-bold text-emerald-600 mt-2" id="dash-monthly-val">--%</p>
+
+          <!-- KPI 2: Monthly -->
+          <div class="clinical-card p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold text-slate-500 block">متوسط الالتزام هذا الشهر</span>
+                <p class="text-3xl font-bold text-slate-900 mt-1 font-tabular" id="dash-monthly-val">--%</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                <i class="fas fa-chart-line text-base"></i>
+              </div>
+            </div>
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="dash-monthly-bar" class="h-full bg-[#0D9488] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-400">التقدم الشهري للأقسام</span>
+              <svg viewBox="0 0 100 28" class="w-24 h-7 overflow-visible" aria-hidden="true">
+                <path id="spark-monthly" d="M2 20 L25 14 L50 16 L75 9 L98 6" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sparkline-path"/>
+              </svg>
+            </div>
           </div>
-          <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 border-r-4 border-r-purple-500">
-            <h3 class="text-gray-500 text-sm font-bold">متوسط الالتزام السنوي</h3>
-            <p class="text-3xl font-bold text-purple-600 mt-2" id="dash-yearly-val">--%</p>
+
+          <!-- KPI 3: Yearly -->
+          <div class="clinical-card p-5 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-semibold text-slate-500 block">متوسط الالتزام السنوي</span>
+                <p class="text-3xl font-bold text-slate-900 mt-1 font-tabular" id="dash-yearly-val">--%</p>
+              </div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i class="fas fa-shield-virus text-base"></i>
+              </div>
+            </div>
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="dash-yearly-bar" class="h-full bg-[#0D9488] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-400">المؤشر العام السنوي</span>
+              <svg viewBox="0 0 100 28" class="w-24 h-7 overflow-visible" aria-hidden="true">
+                <path id="spark-yearly" d="M2 24 L25 19 L50 15 L75 11 L98 7" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sparkline-path"/>
+              </svg>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <h4 class="font-bold mb-4 text-blue-900">أداء الأقسام (شهري)</h4>
+        <!-- Bento Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-4">
+          <div class="clinical-card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-sm text-slate-900">أداء الأقسام (شهري)</h4>
+              <span class="text-[11px] font-semibold text-slate-400">نسبة الالتزام %</span>
+            </div>
             <canvas id="deptChart"></canvas>
           </div>
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <h4 class="font-bold mb-4 text-blue-900">التطور الزمني للالتزام</h4>
+          <div class="clinical-card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-sm text-slate-900">التطور الزمني للالتزام</h4>
+              <span class="text-[11px] font-semibold text-slate-400">الاتجاه اليومي</span>
+            </div>
             <canvas id="trendChart"></canvas>
           </div>
-        </div>
-        
-        <div class="mt-6 text-left no-print">
-          <button onclick="window.print()" class="manger-hide bg-gray-700 hover:bg-gray-800 text-white px-4 py-2 rounded shadow transition">
-            <i class="fas fa-print"></i> طباعة / حفظ PDF
-          </button>
         </div>
       </section>
 
       <!-- 2. SETTINGS -->
-      <section id="settings" class="page-section hidden p-6">
-        <div class="flex justify-between items-center mb-6 border-b border-gray-200 pb-2">
-            <h2 class="text-2xl font-bold text-blue-900">إعدادات النظام</h2>
+      <section id="settings" class="page-section hidden p-4 md:p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+            <div>
+              <h2 class="text-xl md:text-2xl font-bold text-slate-900">إعدادات النظام</h2>
+              <p class="text-xs text-slate-500 mt-0.5">إدارة الترويسة، القوائم الطبية، والصلاحيات</p>
+            </div>
             <div class="flex gap-2">
-                <button onclick="saveSettings()" class="bg-blue-900 text-white px-4 py-2 rounded hover:bg-blue-800 transition font-bold text-sm">حفظ التغييرات</button>
+                <button onclick="saveSettings()" class="clinical-btn-primary px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 whitespace-nowrap">
+                  <i class="fas fa-save action-icon"></i>
+                  <span>حفظ التغييرات</span>
+                </button>
             </div>
         </div>
-        <div id="settings-save-banner" class="hidden mb-4 p-3 rounded border text-sm font-bold flex items-center justify-between">
+        <div id="settings-save-banner" class="hidden mb-4 p-3.5 rounded-2xl border text-sm font-bold flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <i id="settings-save-banner-icon" class="fas fa-check-circle"></i>
                 <span id="settings-save-banner-text"></span>
             </div>
-            <button type="button" onclick="document.getElementById('settings-save-banner').classList.add('hidden')" class="text-gray-500 hover:text-gray-800 px-2">
+            <button type="button" onclick="document.getElementById('settings-save-banner').classList.add('hidden')" class="text-slate-500 hover:text-slate-800 px-2">
                 <i class="fas fa-times"></i>
             </button>
         </div>
 
-        <div id="settings-admin-banner" class="admin-only bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4 text-sm flex items-center">
-          <i class="fas fa-info-circle ml-2"></i> منطقة محمية (صلاحيات Admin الكاملة). التعديلات هنا تنعكس على كامل النظام.
+        <div id="settings-admin-banner" class="admin-only badge-critical border border-red-200 p-3.5 rounded-2xl mb-4 text-xs font-semibold flex items-center gap-2">
+          <i class="fas fa-info-circle"></i>
+          <span>منطقة محمية (صلاحيات Admin الكاملة). التعديلات هنا تنعكس على كامل النظام.</span>
         </div>
-        <div id="settings-user-banner" class="user-only hidden bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded mb-4 text-sm flex items-center gap-2">
-          <i class="fas fa-shield-alt text-amber-600"></i>
+        <div id="settings-user-banner" class="user-only hidden badge-warning border border-amber-200 p-3.5 rounded-2xl mb-4 text-xs font-semibold flex items-center gap-2">
+          <i class="fas fa-shield-alt"></i>
           <span><strong>صلاحية المستخدم (User):</strong> يمكنك عرض الإعدادات والإضافة إليها وتحديثها، مع إيقاف صلاحيات <strong>النسخ</strong> و<strong>الحذف</strong>.</span>
         </div>
 
-        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
-            <h3 class="font-bold mb-4 text-blue-900">إعدادات عامة</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="clinical-card p-5 mb-4">
+            <h3 class="font-bold text-sm mb-4 text-slate-900">إعدادات عامة</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">اسم المستشفى (ترويسة التقارير)</label>
-                    <input type="text" id="set-hospital-name" oninput="updateLiveHeaderTitlePreview()" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">اسم المستشفى (ترويسة التقارير)</label>
+                    <input type="text" id="set-hospital-name" oninput="updateLiveHeaderTitlePreview()" class="clinical-input w-full p-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">توقيع الفريق</label>
-                    <input type="text" id="set-team-signature" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="فريق مكافحة العدوى">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">توقيع الفريق</label>
+                    <input type="text" id="set-team-signature" class="clinical-input w-full p-2.5 text-sm" placeholder="فريق مكافحة العدوى">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">توقيع المدير</label>
-                    <input type="text" id="set-manager-signature" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="مدير عام المستشفى">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">توقيع المدير</label>
+                    <input type="text" id="set-manager-signature" class="clinical-input w-full p-2.5 text-sm" placeholder="مدير عام المستشفى">
                 </div>
             </div>
         </div>
 
         <!-- Header Logos Configuration (Google Drive Links) -->
-        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
+        <div class="clinical-card p-5 mb-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 class="font-bold text-blue-900 flex items-center gap-2">
-                    <i class="fas fa-images text-blue-700"></i> شعارات ترويسة التقارير (Google Drive)
+                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                    <i class="fas fa-images text-teal-600"></i> شعارات ترويسة التقارير (Google Drive)
                 </h3>
-                <span class="text-xs text-blue-800 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded">
-                    تظهر في الترويسة على الشاشة وعند طباعة PDF
-                </span>
+                <span class="text-xs text-slate-500">تظهر في الترويسة على الشاشة وعند طباعة PDF</span>
             </div>
-            <p class="text-xs text-gray-500 mb-4">
+            <p class="text-xs text-slate-500 mb-4">
                 الصق رابط مشاركة الصورة من جوجل درايف (تأكد من ضبط صلاحية الملف في Google Drive على: <strong>أي شخص لديه الرابط / Anyone with the link</strong>).
             </p>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mb-5">
                 <!-- Far Right Logo -->
-                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-sm font-bold text-gray-800">رابط اللوجو أقصى اليمين</label>
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-800">رابط اللوجو أقصى اليمين</label>
                         <button type="button" onclick="clearLogoInput('right')" class="admin-only text-xs text-red-600 hover:text-red-800 font-bold">
                             <i class="fas fa-times-circle"></i> مسح
                         </button>
                     </div>
                     <div class="flex items-center gap-3">
-                        <div class="w-16 h-16 rounded border border-dashed border-gray-300 bg-white flex items-center justify-center shrink-0 p-1 overflow-hidden">
+                        <div class="w-14 h-14 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center shrink-0 p-1 overflow-hidden">
                             <img id="preview-right-logo" alt="لوجو اليمين" class="hidden max-w-full max-h-full object-contain" onload="onPreviewLogoLoad('right')" onerror="onPreviewLogoError('right')">
-                            <i id="placeholder-right-logo" class="fas fa-image text-gray-300 text-xl"></i>
+                            <i id="placeholder-right-logo" class="fas fa-image text-slate-300 text-lg"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <input type="url" id="set-right-logo" dir="ltr" oninput="updateSettingsLogoPreview('right')" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 text-xs focus:outline-none focus:border-blue-400">
-                            <p id="status-right-logo" class="text-[11px] text-gray-500 mt-1">اختياري — يظهر أقصى يمين الترويسة</p>
+                            <input type="url" id="set-right-logo" dir="ltr" oninput="updateSettingsLogoPreview('right')" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="clinical-input w-full p-2 text-xs">
+                            <p id="status-right-logo" class="text-[11px] text-slate-500 mt-1">اختياري — يظهر أقصى يمين الترويسة</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Far Left Logo -->
-                <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-sm font-bold text-gray-800">رابط اللوجو أقصى اليسار</label>
+                <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-800">رابط اللوجو أقصى اليسار</label>
                         <button type="button" onclick="clearLogoInput('left')" class="admin-only text-xs text-red-600 hover:text-red-800 font-bold">
                             <i class="fas fa-times-circle"></i> مسح
                         </button>
                     </div>
                     <div class="flex items-center gap-3">
-                        <div class="w-16 h-16 rounded border border-dashed border-gray-300 bg-white flex items-center justify-center shrink-0 p-1 overflow-hidden">
+                        <div class="w-14 h-14 rounded-xl border border-dashed border-slate-300 bg-white flex items-center justify-center shrink-0 p-1 overflow-hidden">
                             <img id="preview-left-logo" alt="لوجو اليسار" class="hidden max-w-full max-h-full object-contain" onload="onPreviewLogoLoad('left')" onerror="onPreviewLogoError('left')">
-                            <i id="placeholder-left-logo" class="fas fa-image text-gray-300 text-xl"></i>
+                            <i id="placeholder-left-logo" class="fas fa-image text-slate-300 text-lg"></i>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <input type="url" id="set-left-logo" dir="ltr" oninput="updateSettingsLogoPreview('left')" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 text-xs focus:outline-none focus:border-blue-400">
-                            <p id="status-left-logo" class="text-[11px] text-gray-500 mt-1">اختياري — يظهر أقصى يسار الترويسة</p>
+                            <input type="url" id="set-left-logo" dir="ltr" oninput="updateSettingsLogoPreview('left')" placeholder="https://drive.google.com/file/d/.../view?usp=sharing" class="clinical-input w-full p-2 text-xs">
+                            <p id="status-left-logo" class="text-[11px] text-slate-500 mt-1">اختياري — يظهر أقصى يسار الترويسة</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Live Header Simulation -->
-            <div class="border border-gray-300 rounded-lg p-4 bg-white">
-                <div class="text-[11px] font-bold text-gray-400 mb-2">معاينة شكل ترويسة التقرير (Header Preview):</div>
-                <div class="report-header-bar border-b-2 border-blue-900 pb-2">
+            <div class="border border-slate-200 rounded-xl p-4 bg-white">
+                <div class="text-[11px] font-bold text-slate-400 mb-2">معاينة شكل ترويسة التقرير (Header Preview):</div>
+                <div class="report-header-bar border-b-2 border-slate-800 pb-2">
                     <div id="live-header-right-slot" class="report-logo-slot report-logo-slot-right"></div>
                     <div class="text-center flex-1 px-2">
-                        <h4 id="live-header-hosp-name" class="text-base md:text-lg font-bold text-blue-900">مستشفى المنيا الجامعى للعيون</h4>
-                        <p class="text-sm font-bold text-blue-800">وحدة مكافحة العدوى</p>
-                        <p class="text-xs text-gray-500 mt-0.5">نموذج ترويسة التقرير المطبوع</p>
+                        <h4 id="live-header-hosp-name" class="text-base md:text-lg font-bold text-slate-900">مستشفى المنيا الجامعى للعيون</h4>
+                        <p class="text-sm font-bold text-teal-700">وحدة مكافحة العدوى</p>
+                        <p class="text-xs text-slate-500 mt-0.5">نموذج ترويسة التقرير المطبوع</p>
                     </div>
                     <div id="live-header-left-slot" class="report-logo-slot report-logo-slot-left"></div>
                 </div>
             </div>
         </div>
 
-        <div id="settings-passwords-card" class="admin-only bg-white p-4 rounded shadow-sm border border-gray-200 mb-6">
-            <h3 class="font-bold mb-4 text-blue-900">كلمات المرور والصلاحيات</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div id="settings-passwords-card" class="admin-only clinical-card p-5 mb-4">
+            <h3 class="font-bold text-sm mb-4 text-slate-900">كلمات المرور والصلاحيات</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">كلمة مرور Admin (كافة الصلاحيات)</label>
-                    <input type="text" id="pass-admin" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">كلمة مرور Admin (كافة الصلاحيات)</label>
+                    <input type="text" id="pass-admin" class="clinical-input w-full p-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">كلمة مرور Manger (بدون إعدادات/يومي/طباعة)</label>
-                    <input type="text" id="pass-manger" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">كلمة مرور Manger (بدون إعدادات/يومي/طباعة)</label>
+                    <input type="text" id="pass-manger" class="clinical-input w-full p-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">كلمة مرور User (إعدادات بدون نسخ أو حذف)</label>
-                    <input type="text" id="pass-user" class="w-full border border-gray-500 p-2 rounded bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">كلمة مرور User (إعدادات بدون نسخ أو حذف)</label>
+                    <input type="text" id="pass-user" class="clinical-input w-full p-2.5 text-sm">
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-4">
            <!-- Depts -->
-           <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+           <div class="clinical-card p-5">
              <div class="flex items-center justify-between mb-2">
-               <h3 class="font-bold text-blue-900">الأقسام</h3>
+               <h3 class="font-bold text-sm text-slate-900">الأقسام</h3>
                <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
              </div>
-             <textarea id="set-depts" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل قسم في سطر جديد"></textarea>
+             <textarea id="set-depts" class="clinical-input w-full p-2.5 h-32 text-sm" placeholder="كل قسم في سطر جديد"></textarea>
            </div>
            <!-- Periods -->
-           <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+           <div class="clinical-card p-5">
              <div class="flex items-center justify-between mb-2">
-               <h3 class="font-bold text-blue-900">فترات المرور</h3>
+               <h3 class="font-bold text-sm text-slate-900">فترات المرور</h3>
                <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
              </div>
-             <textarea id="set-periods" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل فترة في سطر جديد"></textarea>
+             <textarea id="set-periods" class="clinical-input w-full p-2.5 h-32 text-sm" placeholder="كل فترة في سطر جديد"></textarea>
            </div>
            <!-- Inspectors -->
-           <div class="bg-white p-4 rounded shadow-sm border border-gray-200">
+           <div class="clinical-card p-5">
              <div class="flex items-center justify-between mb-2">
-               <h3 class="font-bold text-blue-900">القائمين بالمرور</h3>
+               <h3 class="font-bold text-sm text-slate-900">القائمين بالمرور</h3>
                <span class="user-only hidden text-[11px] text-amber-700 font-bold">إضافة فقط (الحذف مغلق)</span>
              </div>
-             <textarea id="set-inspectors" class="w-full border border-gray-500 p-2 rounded h-32 bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400" placeholder="كل اسم في سطر جديد"></textarea>
+             <textarea id="set-inspectors" class="clinical-input w-full p-2.5 h-32 text-sm" placeholder="كل اسم في سطر جديد"></textarea>
            </div>
         </div>
 
-        <div class="bg-white p-4 rounded shadow-sm border border-gray-200 mt-6 mb-6">
-            <h3 class="font-bold mb-2 text-blue-900">إجراءات مكافحة العدوى</h3>
-            <table class="w-full text-sm text-right border border-gray-200">
-                <thead class="bg-blue-50 text-blue-900">
-                    <tr>
-                        <th class="p-2 border border-gray-200">الإجراء</th>
-                        <th class="p-2 border border-gray-200">ملاحظة افتراضية</th>
-                        <th class="p-2 border border-gray-200">توصية افتراضية</th>
-                        <th class="p-2 border border-gray-200">الأقسام المطبقة</th>
-                        <th class="p-2 border border-gray-200 w-12 text-center">إجراء</th>
-                    </tr>
-                </thead>
-                <tbody id="proc-table-body">
-                    <!-- Dynamic Rows -->
-                </tbody>
-            </table>
+        <div class="clinical-card p-5 mb-4">
+            <h3 class="font-bold text-sm mb-3 text-slate-900">إجراءات مكافحة العدوى</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-sm text-right">
+                  <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                      <tr>
+                          <th class="p-3 font-bold">الإجراء</th>
+                          <th class="p-3 font-bold">ملاحظة افتراضية</th>
+                          <th class="p-3 font-bold">توصية افتراضية</th>
+                          <th class="p-3 font-bold">الأقسام المطبقة</th>
+                          <th class="p-3 font-bold w-14 text-center">إجراء</th>
+                      </tr>
+                  </thead>
+                  <tbody id="proc-table-body" class="divide-y divide-slate-100">
+                      <!-- Dynamic Rows -->
+                  </tbody>
+              </table>
+            </div>
             
-            <div class="flex flex-wrap justify-between items-start mt-4 border-t border-gray-100 pt-4 gap-3">
-               <button onclick="addProcRow()" class="text-blue-700 text-sm font-bold hover:underline">+ إضافة إجراء جديد (يدوي)</button>
+            <div class="flex flex-wrap justify-between items-start mt-4 border-t border-slate-100 pt-4 gap-3">
+               <button onclick="addProcRow()" class="text-teal-700 text-sm font-bold hover:text-teal-800 flex items-center gap-1.5">
+                 <i class="fas fa-plus-circle"></i>
+                 <span>إضافة إجراء جديد (يدوي)</span>
+               </button>
                
                <!-- Bulk Import Box (Admin Only - Copy Permission) -->
-               <div class="admin-only bg-gray-100 p-3 rounded border border-gray-300 w-full md:w-1/2 mt-2 md:mt-0">
-                  <h4 class="font-bold text-xs text-gray-700 mb-1 flex items-center gap-1">
-                      <i class="fas fa-file-excel text-green-600"></i> نسخ سريع من إكسيل (Bulk Import)
+               <div class="admin-only bg-slate-50 p-3.5 rounded-xl border border-slate-200 w-full md:w-1/2 mt-2 md:mt-0">
+                  <h4 class="font-bold text-xs text-slate-800 mb-1 flex items-center gap-1.5">
+                      <i class="fas fa-file-excel text-teal-600"></i> نسخ سريع من إكسيل (Bulk Import)
                   </h4>
-                  <p class="text-[10px] text-gray-500 mb-2">انسخ الأعمدة من إكسيل بالترتيب: <strong>اسم الإجراء | الملاحظة | التوصية</strong></p>
-                  <textarea id="bulk-proc-input" class="w-full h-20 text-xs p-2 border border-gray-300 rounded focus:border-blue-500 outline-none" placeholder="الصق البيانات هنا..."></textarea>
-                  <button onclick="importBulkProcedures()" class="mt-2 bg-green-600 text-white text-xs px-3 py-1 rounded hover:bg-green-700 transition">استيراد البيانات</button>
+                  <p class="text-[11px] text-slate-500 mb-2">انسخ الأعمدة من إكسيل بالترتيب: <strong>اسم الإجراء | الملاحظة | التوصية</strong></p>
+                  <textarea id="bulk-proc-input" class="clinical-input w-full h-20 text-xs p-2" placeholder="الصق البيانات هنا..."></textarea>
+                  <button onclick="importBulkProcedures()" class="mt-2 clinical-btn-primary text-xs px-3.5 py-1.5 rounded-lg font-bold">استيراد البيانات</button>
                </div>
             </div>
         </div>
 
         <!-- Database Optimization & Cloud Shielding Card -->
-        <div class="bg-gradient-to-r from-blue-900 to-indigo-950 text-white p-5 rounded-lg shadow-md mb-6 border border-blue-800">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <i class="fas fa-microchip text-emerald-400 text-lg"></i>
-                    <h3 class="font-bold text-base text-white">ترشيد استهلاك قاعدة البيانات (Database Optimization)</h3>
+        <div class="clinical-card p-5 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                      <i class="fas fa-shield-alt text-base"></i>
+                    </div>
+                    <h3 class="font-bold text-sm text-slate-900">ترشيد استهلاك قاعدة البيانات</h3>
                 </div>
-                <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> درع الترشيد نشط
+                <span class="badge-compliant text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1.5">
+                    <i class="fas fa-check-circle text-[11px]"></i>
+                    <span>درع الترشيد نشط</span>
                 </span>
             </div>
-            <p class="text-xs text-blue-200 mb-4 leading-relaxed">
-                النظام محمي بالكامل ضد استنزاف القراءات السحابية (Row Reads Exhaustion): فهارس إلزامية (Mandatory Indexes)، نمط الكاش العشوائي (In-Memory Cache-Aside)، حظر تام لاستعلامات SELECT *، وتقييد حجم الاستعلامات (Query Limits).
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                النظام محمي ضد استنزاف القراءات السحابية عبر الفهارس الإلزامية، طبقة الكاش السحابي، وتقييد حجم الاستعلامات.
             </p>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div class="bg-white/10 p-2.5 rounded border border-white/10">
-                    <span class="text-blue-300 block mb-1">الفهارس الإلزامية</span>
-                    <strong class="text-emerald-300 font-bold">7 فهارس نشطة</strong>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="text-slate-500 block mb-1">الفهارس الإلزامية</span>
+                    <strong class="text-slate-900 font-bold font-tabular">7 فهارس نشطة</strong>
                 </div>
-                <div class="bg-white/10 p-2.5 rounded border border-white/10">
-                    <span class="text-blue-300 block mb-1">طبقة الكاش السحابي</span>
-                    <strong class="text-white font-bold" id="cache-hit-rate">In-Memory (0 Reads)</strong>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="text-slate-500 block mb-1">طبقة الكاش السحابي</span>
+                    <strong class="text-slate-900 font-bold font-tabular" id="cache-hit-rate">In-Memory (0 Reads)</strong>
                 </div>
-                <div class="bg-white/10 p-2.5 rounded border border-white/10">
-                    <span class="text-blue-300 block mb-1">القراءات الموفرة</span>
-                    <strong class="text-emerald-300 font-bold" id="cache-saved-reads">ترشيد لحظي</strong>
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="text-slate-500 block mb-1">القراءات الموفرة</span>
+                    <strong class="text-teal-700 font-bold font-tabular" id="cache-saved-reads">ترشيد لحظي</strong>
                 </div>
-                <div class="bg-white/10 p-2.5 rounded border border-white/10 flex items-center justify-center">
-                    <button onclick="refreshCacheMetricsUI()" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded transition text-xs font-bold flex items-center gap-1">
-                        <i class="fas fa-sync-alt"></i> فحص الكاش
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-center">
+                    <button onclick="refreshCacheMetricsUI()" class="clinical-btn-secondary w-full py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i class="fas fa-sync-alt action-icon"></i> فحص الكاش
                     </button>
                 </div>
             </div>
@@ -522,42 +935,51 @@
       </section>
 
       <!-- 3. DAILY REPORT FORM -->
-      <section id="dailyReport" class="page-section hidden p-6">
-        <h2 class="text-2xl font-bold mb-6 text-blue-900 border-b border-gray-200 pb-2 no-print">إدخال تقرير يومي</h2>
+      <section id="dailyReport" class="page-section hidden p-4 md:p-6">
+        <div class="mb-5 no-print">
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">إدخال تقرير يومي</h2>
+          <p class="text-xs text-slate-500 mt-0.5">تسجيل تقييم المرور اليومي وحساب نسبة الالتزام تلقائياً</p>
+        </div>
         
         <!-- Input Form -->
-        <div id="daily-form-container" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8 no-print">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div id="daily-form-container" class="clinical-card p-5 md:p-6 mb-8 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 mb-6">
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">التاريخ</label>
-                    <input type="date" id="daily-date" class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:bg-white focus:border-blue-500 outline-none transition">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">التاريخ</label>
+                    <input type="date" id="daily-date" class="clinical-input w-full p-2.5 text-sm font-tabular">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">الفترة</label>
-                    <select id="daily-period" class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:bg-white focus:border-blue-500 outline-none transition"></select>
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">الفترة</label>
+                    <select id="daily-period" class="clinical-input w-full p-2.5 text-sm"></select>
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">القسم</label>
-                    <select id="daily-dept" class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:bg-white focus:border-blue-500 outline-none transition" onchange="renderDailyProcedures(this.value)"></select>
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">القسم</label>
+                    <select id="daily-dept" class="clinical-input w-full p-2.5 text-sm" onchange="renderDailyProcedures(this.value)"></select>
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">القائم بالمرور</label>
-                    <select id="daily-inspector" class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:bg-white focus:border-blue-500 outline-none transition"></select>
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">القائم بالمرور</label>
+                    <select id="daily-inspector" class="clinical-input w-full p-2.5 text-sm"></select>
                 </div>
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">مشرف القسم</label>
-                    <input type="text" id="daily-supervisor" class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:bg-white focus:border-blue-500 outline-none transition">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">مشرف القسم</label>
+                    <input type="text" id="daily-supervisor" class="clinical-input w-full p-2.5 text-sm" placeholder="اسم مشرف القسم">
                 </div>
             </div>
 
-            <h3 class="font-bold text-lg mb-4 text-blue-900 border-b pb-2">تقييم الإجراءات</h3>
-            <p id="proc-hint" class="text-sm text-gray-500 mb-2">اختر القسم أولاً لعرض الإجراءات المناسبة</p>
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <h3 class="font-bold text-base text-slate-900">تقييم الإجراءات</h3>
+              <span class="text-xs text-slate-500">اختر الحالة لكل بند</span>
+            </div>
+            <p id="proc-hint" class="text-sm text-slate-500 py-6 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 mb-2">اختر القسم أولاً لعرض الإجراءات المناسبة</p>
             <div id="procedures-list" class="space-y-3">
                 <!-- Generated via JS -->
             </div>
 
-            <div class="mt-8 text-left">
-                <button onclick="submitDailyReport()" class="bg-emerald-600 text-white px-6 py-2 rounded shadow hover:bg-emerald-700 transition">حفظ وعرض التقرير</button>
+            <div class="mt-6 flex justify-end">
+                <button onclick="submitDailyReport()" class="clinical-btn-primary px-6 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2">
+                  <i class="fas fa-check-circle action-icon"></i>
+                  <span>حفظ وعرض التقرير</span>
+                </button>
             </div>
         </div>
 
@@ -615,79 +1037,84 @@
       </section>
 
       <!-- 4. MONTHLY REPORT -->
-      <section id="monthlyReport" class="page-section hidden p-6">
-        <h2 class="text-2xl font-bold mb-6 text-blue-900 no-print">التقارير الشهرية</h2>
-        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 mb-4 flex flex-wrap gap-4 items-end justify-between no-print">
-            <div class="flex flex-wrap gap-4 items-end">
+      <section id="monthlyReport" class="page-section hidden p-4 md:p-6">
+        <div class="mb-5 no-print">
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">التقارير الشهرية</h2>
+          <p class="text-xs text-slate-500 mt-0.5">عرض ومقارنة نسب الالتزام الشهرية للأقسام</p>
+        </div>
+        <div class="clinical-card p-5 mb-4 flex flex-wrap gap-3 md:gap-4 items-end justify-between no-print">
+            <div class="flex flex-wrap gap-3 md:gap-4 items-end">
                 <div>
-                    <label class="block text-sm font-bold mb-1 text-gray-700">اختر الشهر</label>
-                    <input type="month" id="month-picker" class="border border-gray-300 p-2 rounded bg-gray-50 focus:border-blue-500 outline-none">
+                    <label class="block text-xs font-bold mb-1.5 text-slate-700">اختر الشهر</label>
+                    <input type="month" id="month-picker" class="clinical-input p-2.5 text-sm font-tabular">
                 </div>
-                <button onclick="generatePeriodicReport('monthly')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition flex items-center gap-2">
-                    <i class="fas fa-chart-bar"></i> عرض التقرير
+                <button onclick="generatePeriodicReport('monthly')" class="clinical-btn-primary px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2">
+                    <i class="fas fa-chart-bar action-icon"></i>
+                    <span>عرض التقرير</span>
                 </button>
             </div>
-            <button onclick="openCopyMonthModal()" class="admin-only bg-emerald-700 text-white px-5 py-2 rounded hover:bg-emerald-800 transition flex items-center gap-2 shadow-sm">
-                <i class="fas fa-copy"></i> نسخ تقرير شهري إلى شهر آخر
+            <button onclick="openCopyMonthModal()" class="admin-only clinical-btn-secondary px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2">
+                <i class="fas fa-copy action-icon"></i>
+                <span>نسخ تقرير شهري إلى شهر آخر</span>
             </button>
         </div>
 
         <!-- Inline Status Banner for Monthly Report Operations -->
-        <div id="monthly-copy-banner" class="hidden mb-6 p-4 rounded border flex items-center justify-between no-print">
+        <div id="monthly-copy-banner" class="hidden mb-6 p-4 rounded-2xl border flex items-center justify-between no-print">
             <div class="flex items-center gap-3">
                 <i id="monthly-copy-banner-icon" class="fas fa-check-circle text-lg"></i>
                 <span id="monthly-copy-banner-text" class="text-sm font-bold"></span>
             </div>
-            <button onclick="hideMonthlyBanner()" class="text-gray-500 hover:text-gray-800 px-2">
+            <button onclick="hideMonthlyBanner()" class="text-slate-500 hover:text-slate-800 px-2">
                 <i class="fas fa-times"></i>
             </button>
         </div>
 
-        <div id="monthly-result" class="hidden bg-white p-8 shadow max-w-5xl mx-auto border border-gray-200">
+        <div id="monthly-result" class="hidden bg-white p-8 shadow max-w-5xl mx-auto border border-gray-200 rounded-2xl">
            <!-- Dynamic Content -->
         </div>
 
         <!-- Copy Monthly Report Modal -->
-        <div id="copy-month-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 no-print">
-            <div class="bg-white rounded-lg shadow-xl border border-gray-200 w-full max-w-md overflow-hidden">
-                <div class="bg-blue-900 text-white px-6 py-4 flex items-center justify-between">
-                    <h3 class="text-lg font-bold flex items-center gap-2">
-                        <i class="fas fa-copy"></i> نسخ تقرير شهري
+        <div id="copy-month-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+            <div class="clinical-card w-full max-w-md overflow-hidden shadow-2xl">
+                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fas fa-copy text-teal-600"></i> نسخ تقرير شهري
                     </h3>
-                    <button onclick="closeCopyMonthModal()" class="text-blue-200 hover:text-white transition">
-                        <i class="fas fa-times text-lg"></i>
+                    <button onclick="closeCopyMonthModal()" class="text-slate-400 hover:text-slate-700 transition">
+                        <i class="fas fa-times text-base"></i>
                     </button>
                 </div>
                 <div class="p-6 space-y-4">
-                    <p class="text-sm text-gray-600 leading-relaxed">
+                    <p class="text-xs text-slate-600 leading-relaxed">
                         يمكنك نسخ جميع تقييمات وملاحظات المرور المسجلة في شهر معين إلى شهر آخر مع ضبط التواريخ تلقائياً.
                     </p>
                     <div>
-                        <label class="block text-sm font-bold mb-1 text-gray-800">نسخ من شهر (المصدر)</label>
-                        <input type="month" id="copy-source-month" class="w-full border border-gray-300 p-2.5 rounded bg-gray-50 focus:border-blue-600 outline-none">
+                        <label class="block text-xs font-bold mb-1.5 text-slate-800">نسخ من شهر (المصدر)</label>
+                        <input type="month" id="copy-source-month" class="clinical-input w-full p-2.5 text-sm font-tabular">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold mb-1 text-gray-800">إلى شهر (الهدف)</label>
-                        <input type="month" id="copy-target-month" class="w-full border border-gray-300 p-2.5 rounded bg-gray-50 focus:border-blue-600 outline-none">
+                        <label class="block text-xs font-bold mb-1.5 text-slate-800">إلى شهر (الهدف)</label>
+                        <input type="month" id="copy-target-month" class="clinical-input w-full p-2.5 text-sm font-tabular">
                     </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded p-3">
+                    <div class="badge-warning border border-amber-200 rounded-xl p-3">
                         <label class="flex items-start gap-2.5 cursor-pointer">
-                            <input type="checkbox" id="copy-replace-existing" checked class="mt-1 w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-600">
-                            <span class="text-xs text-amber-900 leading-relaxed font-medium">
+                            <input type="checkbox" id="copy-replace-existing" checked class="mt-1 w-4 h-4 accent-[#0D9488] rounded">
+                            <span class="text-xs text-amber-900 leading-relaxed font-semibold">
                                 استبدال بيانات الشهر الهدف (إن وجدت) لمنع تكرار التقييمات عند النسخ أكثر من مرة.
                             </span>
                         </label>
                     </div>
-                    <div id="copy-month-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded flex items-center gap-2">
+                    <div id="copy-month-error" class="hidden badge-critical border border-red-200 text-xs font-bold p-3 rounded-xl flex items-center gap-2">
                         <i class="fas fa-exclamation-circle"></i>
                         <span id="copy-month-error-text"></span>
                     </div>
                 </div>
-                <div class="bg-gray-50 px-6 py-3 border-t border-gray-200 flex justify-end gap-3">
-                    <button type="button" onclick="closeCopyMonthModal()" class="px-4 py-2 rounded border border-gray-300 bg-white text-gray-700 text-sm font-bold hover:bg-gray-100 transition">
+                <div class="bg-slate-50 px-6 py-3 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeCopyMonthModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-100 transition">
                         إلغاء
                     </button>
-                    <button type="button" id="copy-month-submit-btn" onclick="submitCopyMonthlyReport()" class="px-5 py-2 rounded bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition flex items-center gap-2">
+                    <button type="button" id="copy-month-submit-btn" onclick="submitCopyMonthlyReport()" class="clinical-btn-primary px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
                         <i class="fas fa-check"></i> تنفيذ النسخ
                     </button>
                 </div>
@@ -696,50 +1123,62 @@
       </section>
 
       <!-- 5. ANNUAL REPORT -->
-      <section id="annualReport" class="page-section hidden p-6">
-        <h2 class="text-2xl font-bold mb-6 text-blue-900 no-print">التقرير السنوي</h2>
-        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 mb-6 flex gap-4 items-end no-print">
+      <section id="annualReport" class="page-section hidden p-4 md:p-6">
+        <div class="mb-5 no-print">
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">التقرير السنوي</h2>
+          <p class="text-xs text-slate-500 mt-0.5">الملخص السنوي الشامل لنسب التزام الأقسام</p>
+        </div>
+        <div class="clinical-card p-5 mb-5 flex flex-wrap gap-3 md:gap-4 items-end no-print">
             <div>
-                <label class="block text-sm font-bold mb-1 text-gray-700">اختر السنة</label>
-                <select id="year-picker" class="border border-gray-300 p-2 rounded w-32 bg-gray-50 focus:border-blue-500 outline-none">
+                <label class="block text-xs font-bold mb-1.5 text-slate-700">اختر السنة</label>
+                <select id="year-picker" class="clinical-input p-2.5 w-36 text-sm font-tabular">
                     <!-- Populated via JS -->
                 </select>
             </div>
-            <button onclick="generatePeriodicReport('yearly')" class="bg-purple-700 text-white px-6 py-2 rounded hover:bg-purple-800 transition">عرض التقرير</button>
+            <button onclick="generatePeriodicReport('yearly')" class="clinical-btn-primary px-6 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2">
+              <i class="fas fa-chart-area action-icon"></i>
+              <span>عرض التقرير</span>
+            </button>
         </div>
-        <div id="yearly-result" class="hidden bg-white p-8 shadow max-w-5xl mx-auto border border-gray-200"></div>
+        <div id="yearly-result" class="hidden bg-white p-8 shadow max-w-5xl mx-auto border border-gray-200 rounded-2xl"></div>
       </section>
       
       <!-- 6. ARCHIVE -->
-      <section id="archive" class="page-section hidden p-6">
-        <h2 class="text-2xl font-bold mb-6 text-blue-900 no-print">الأرشيف</h2>
+      <section id="archive" class="page-section hidden p-4 md:p-6">
+        <div class="mb-5 no-print">
+          <h2 class="text-xl md:text-2xl font-bold text-slate-900">الأرشيف</h2>
+          <p class="text-xs text-slate-500 mt-0.5">استعراض وطباعة تقارير المرور السابقة</p>
+        </div>
         
         <!-- Archive Search Form -->
-        <div class="bg-white p-6 rounded shadow-sm border border-gray-200 mb-6 no-print">
-          <div class="flex gap-2 mb-4 border-b border-gray-100 pb-3">
-             <span class="text-sm font-bold text-gray-500 flex items-center ml-2">عرض سريع:</span>
-             <button onclick="quickSetDate('today')" class="px-3 py-1 bg-blue-50 text-blue-700 rounded border border-blue-100 text-xs font-bold hover:bg-blue-100 transition">اليوم</button>
-             <button onclick="quickSetDate('month')" class="px-3 py-1 bg-blue-50 text-blue-700 rounded border border-blue-100 text-xs font-bold hover:bg-blue-100 transition">هذا الشهر</button>
-             <button onclick="quickSetDate('year')" class="px-3 py-1 bg-blue-50 text-blue-700 rounded border border-blue-100 text-xs font-bold hover:bg-blue-100 transition">هذه السنة</button>
+        <div class="clinical-card p-5 mb-5 no-print">
+          <div class="flex flex-wrap gap-2 mb-4 border-b border-slate-100 pb-3 items-center">
+             <span class="text-xs font-bold text-slate-500 ml-2">عرض سريع:</span>
+             <button onclick="quickSetDate('today')" class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold hover:bg-teal-50 hover:text-teal-700 transition">اليوم</button>
+             <button onclick="quickSetDate('month')" class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold hover:bg-teal-50 hover:text-teal-700 transition">هذا الشهر</button>
+             <button onclick="quickSetDate('year')" class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold hover:bg-teal-50 hover:text-teal-700 transition">هذه السنة</button>
           </div>
-          <div class="flex gap-4 items-end flex-wrap">
+          <div class="flex gap-3 md:gap-4 items-end flex-wrap">
              <div>
-               <label class="block text-sm text-gray-700 font-bold mb-1">من تاريخ</label>
-               <input type="date" id="arch-start" class="border border-gray-300 p-2 rounded bg-gray-50 focus:border-blue-500 outline-none">
+               <label class="block text-xs text-slate-700 font-bold mb-1.5">من تاريخ</label>
+               <input type="date" id="arch-start" class="clinical-input p-2.5 text-sm font-tabular">
              </div>
              <div>
-               <label class="block text-sm text-gray-700 font-bold mb-1">إلى تاريخ</label>
-               <input type="date" id="arch-end" class="border border-gray-300 p-2 rounded bg-gray-50 focus:border-blue-500 outline-none">
+               <label class="block text-xs text-slate-700 font-bold mb-1.5">إلى تاريخ</label>
+               <input type="date" id="arch-end" class="clinical-input p-2.5 text-sm font-tabular">
              </div>
              <div>
-               <label class="block text-sm text-gray-700 font-bold mb-1">القسم</label>
-               <select id="arch-dept" class="border border-gray-300 p-2 rounded w-40 bg-gray-50 focus:border-blue-500 outline-none"><option value="">الكل</option></select>
+               <label class="block text-xs text-slate-700 font-bold mb-1.5">القسم</label>
+               <select id="arch-dept" class="clinical-input p-2.5 w-44 text-sm"><option value="">الكل</option></select>
              </div>
              <div>
-               <label class="block text-sm text-gray-700 font-bold mb-1">القائم بالمرور</label>
-               <select id="arch-inspector" class="border border-gray-300 p-2 rounded w-40 bg-gray-50 focus:border-blue-500 outline-none"><option value="">الكل</option></select>
+               <label class="block text-xs text-slate-700 font-bold mb-1.5">القائم بالمرور</label>
+               <select id="arch-inspector" class="clinical-input p-2.5 w-44 text-sm"><option value="">الكل</option></select>
              </div>
-             <button onclick="generateArchive()" class="bg-gray-700 text-white px-6 py-2 rounded hover:bg-gray-800 transition">بحث</button>
+             <button onclick="generateArchive()" class="clinical-btn-primary px-6 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2">
+               <i class="fas fa-search action-icon"></i>
+               <span>بحث</span>
+             </button>
           </div>
         </div>
 
@@ -1086,6 +1525,136 @@
         document.body.removeChild(link);
     }
 
+    // --- Non-Blocking Clinical Toast & Popover Helpers ---
+    let toastTimer = null;
+    let pendingTopbarSearch = '';
+
+    function showClinicalToast(message, type = 'info') {
+      const toast = document.getElementById('clinical-toast');
+      const icon = document.getElementById('clinical-toast-icon');
+      const text = document.getElementById('clinical-toast-text');
+      if (!toast || !icon || !text) return;
+
+      if (type === 'error') {
+        icon.className = 'fas fa-exclamation-circle text-red-600 text-base';
+      } else if (type === 'warning') {
+        icon.className = 'fas fa-exclamation-triangle text-amber-500 text-base';
+      } else if (type === 'success') {
+        icon.className = 'fas fa-check-circle text-emerald-600 text-base';
+      } else {
+        icon.className = 'fas fa-info-circle text-teal-600 text-base';
+      }
+
+      text.innerText = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 4200);
+    }
+
+    const PAGE_TITLES = {
+      dashboard: 'لوحة التحكم',
+      dailyReport: 'تقرير يومي',
+      monthlyReport: 'تقارير شهرية',
+      annualReport: 'تقرير سنوي',
+      archive: 'الأرشيف',
+      settings: 'الإعدادات'
+    };
+
+    function handleTopbarSearch(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('topbar-search-input');
+      const query = input ? input.value.trim() : '';
+      const archiveSection = document.getElementById('archive');
+      const existingFilter = document.getElementById('archive-filter-input');
+
+      if (archiveSection && !archiveSection.classList.contains('hidden') && existingFilter) {
+        existingFilter.value = query;
+        filterArchiveTable();
+        return;
+      }
+
+      pendingTopbarSearch = query;
+      nav('archive');
+    }
+
+    function toggleAlertsPopover() {
+      const popover = document.getElementById('alerts-popover');
+      if (!popover) return;
+      const willOpen = popover.classList.contains('hidden');
+      popover.classList.toggle('hidden', !willOpen);
+
+      if (willOpen) {
+        document.querySelectorAll('.bell-btn').forEach(btn => btn.classList.add('is-acknowledged'));
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      const popover = document.getElementById('alerts-popover');
+      if (!popover || popover.classList.contains('hidden')) return;
+      const insidePopover = popover.contains(e.target);
+      const insideBell = e.target.closest('.bell-btn');
+      if (!insidePopover && !insideBell) {
+        popover.classList.add('hidden');
+      }
+    });
+
+    function updateComplianceAlerts(deptStats) {
+      const body = document.getElementById('alerts-popover-body');
+      const countBadge = document.getElementById('alert-bell-count');
+      const bellBtns = document.querySelectorAll('.bell-btn');
+      if (!body) return;
+
+      const alerts = [];
+      Object.keys(deptStats || {}).forEach(dept => {
+        const s = deptStats[dept];
+        const total = s.yes + s.no;
+        if (total > 0) {
+          const score = Math.round((s.yes / total) * 100);
+          if (score < 80) {
+            alerts.push({ dept, score });
+          }
+        }
+      });
+      alerts.sort((a, b) => a.score - b.score);
+
+      if (alerts.length === 0) {
+        bellBtns.forEach(btn => btn.classList.remove('has-alerts'));
+        if (countBadge) countBadge.classList.add('hidden');
+        body.innerHTML = `
+          <div class="p-3 rounded-xl badge-compliant flex items-center gap-2.5 text-xs font-bold">
+            <i class="fas fa-shield-check text-sm"></i>
+            <span>جميع الأقسام تحقق معيار الالتزام (&ge; 80%)</span>
+          </div>
+        `;
+        return;
+      }
+
+      bellBtns.forEach(btn => {
+        btn.classList.add('has-alerts');
+        btn.classList.remove('is-acknowledged');
+      });
+      if (countBadge) {
+        countBadge.innerText = alerts.length;
+        countBadge.classList.remove('hidden');
+      }
+
+      body.innerHTML = alerts.map(a => {
+        const isCritical = a.score < 50;
+        const badgeCls = isCritical ? 'badge-critical' : 'badge-warning';
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${a.dept}</div>
+              <div class="text-[11px] text-slate-500">أقل من الحد المستهدف (80%)</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold font-tabular shrink-0 ${badgeCls}" dir="ltr">${a.score}%</span>
+          </div>
+        `;
+      }).join('');
+    }
+
     // --- Navigation ---
     function nav(pageId) {
       if (currentRole === 'manger' && (pageId === 'settings' || pageId === 'dailyReport')) return;
@@ -1097,6 +1666,16 @@
       } else {
           console.error("Page not found: " + pageId);
       }
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('nav-active', btn.dataset.nav === pageId);
+      });
+      const titleEl = document.getElementById('topbar-page-title');
+      if (titleEl && PAGE_TITLES[pageId]) {
+          titleEl.innerText = PAGE_TITLES[pageId];
+      }
+      const alertsPopover = document.getElementById('alerts-popover');
+      if (alertsPopover) alertsPopover.classList.add('hidden');
       
       // Close mobile menu if open
       document.getElementById('mobileMenu').classList.add('hidden');
@@ -1117,9 +1696,25 @@
     // --- Login & Role Logic ---
     let currentRole = null;
 
+    function showLoginError(msg) {
+      const box = document.getElementById('login-error-msg');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.innerText = '';
+      } else {
+        box.innerText = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
     function submitLogin() {
       let pass = document.getElementById('login-pass-input').value;
-      if (!pass) return;
+      if (!pass) {
+        showLoginError('يرجى إدخال كلمة المرور');
+        return;
+      }
+      showLoginError('');
       pass = pass.trim().replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
 
       loading(true);
@@ -1139,16 +1734,24 @@
             currentRole = 'user';
             completeLogin();
         } else {
-            alert("كلمة المرور غير صحيحة");
+            showLoginError("كلمة المرور غير صحيحة");
         }
       }).withFailureHandler(err => {
           loading(false);
-          alert("حدث خطأ في الاتصال: " + err);
+          showLoginError("حدث خطأ في الاتصال: " + (err && err.message ? err.message : err));
       }).getSettings();
     }
 
     function completeLogin() {
+        showLoginError('');
         document.getElementById('login-modal').classList.add('hidden');
+        const roleLabels = {
+          admin: 'صلاحيات Admin',
+          manger: 'صلاحيات Manger',
+          user: 'صلاحيات User'
+        };
+        const roleEl = document.getElementById('topbar-role-label');
+        if (roleEl) roleEl.innerText = roleLabels[currentRole] || 'الجودة الطبية';
         applyRoleRestrictions();
         
         // Pre-load settings UI for roles with settings access (admin & user)
@@ -1190,6 +1793,9 @@
 
     function logout() {
         currentRole = null;
+        showLoginError('');
+        const roleEl = document.getElementById('topbar-role-label');
+        if (roleEl) roleEl.innerText = 'الجودة الطبية';
         document.getElementById('login-pass-input').value = '';
         document.getElementById('login-modal').classList.remove('hidden');
         document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
@@ -1213,7 +1819,7 @@
         loading(false);
       }).withFailureHandler(err => {
         loading(false);
-        alert("فشل تحميل الإعدادات: " + err);
+        showClinicalToast("فشل تحميل الإعدادات: " + (err && err.message ? err.message : err), 'error');
       }).getSettings();
     }
 
@@ -1320,8 +1926,8 @@
       const text = document.getElementById('settings-save-banner-text');
       if (!banner || !icon || !text) return;
       banner.className = isError
-        ? 'mb-4 p-3 rounded border border-red-200 bg-red-50 text-red-800 text-sm font-bold flex items-center justify-between'
-        : 'mb-4 p-3 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-bold flex items-center justify-between';
+        ? 'mb-4 p-3.5 rounded-2xl border border-red-200 bg-red-50 text-red-800 text-sm font-bold flex items-center justify-between'
+        : 'mb-4 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-bold flex items-center justify-between';
       icon.className = isError ? 'fas fa-exclamation-circle text-red-600' : 'fas fa-check-circle text-emerald-600';
       text.innerText = msg;
       banner.classList.remove('hidden');
@@ -1385,31 +1991,31 @@
     function addProcRow(name='', note='', rec='', depts=[], isExisting=false) {
       const tbody = document.getElementById('proc-table-body');
       const tr = document.createElement('tr');
-      tr.className = "hover:bg-gray-50";
+      tr.className = "hover:bg-slate-50/70 transition";
       tr.dataset.existing = isExisting ? 'true' : 'false';
       
-      let deptsHtml = `<div class="bg-white border border-gray-400 p-2 rounded text-xs checkbox-list proc-depts-container h-24 overflow-y-auto">`;
+      let deptsHtml = `<div class="bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs checkbox-list proc-depts-container h-24 overflow-y-auto space-y-1">`;
       (settingsData.departments || []).forEach(dept => {
           const isChecked = (depts && depts.includes(dept)) ? 'checked' : '';
-          deptsHtml += `<label class="flex items-center mb-1"><input type="checkbox" value="${dept}" ${isChecked} class="mr-1 dept-checkbox">${dept}</label>`;
+          deptsHtml += `<label class="flex items-center gap-1.5 text-slate-700 cursor-pointer"><input type="checkbox" value="${dept}" ${isChecked} class="accent-teal-600 dept-checkbox"><span>${dept}</span></label>`;
       });
       deptsHtml += `</div>`;
 
       let actionCellHtml = '';
       if (currentRole === 'admin') {
-        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="text-red-500 hover:text-red-700" title="حذف الإجراء"><i class="fas fa-trash"></i></button>`;
+        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="w-8 h-8 rounded-lg hover:bg-red-50 text-red-500 hover:text-red-700 inline-flex items-center justify-center transition" title="حذف الإجراء"><i class="fas fa-trash text-xs"></i></button>`;
       } else if (isExisting) {
-        actionCellHtml = `<span class="text-gray-400 text-xs inline-block py-1" title="الحذف مغلق لصلاحية User"><i class="fas fa-lock"></i></span>`;
+        actionCellHtml = `<span class="text-slate-400 text-xs inline-block py-1" title="الحذف مغلق لصلاحية User"><i class="fas fa-lock"></i></span>`;
       } else {
-        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="text-gray-500 hover:text-gray-700 text-[11px] font-bold" title="إلغاء السطر الجديد قبل الحفظ">إلغاء</button>`;
+        actionCellHtml = `<button type="button" onclick="removeProcedureRow(this)" class="text-slate-500 hover:text-slate-800 text-[11px] font-bold px-2 py-1 rounded-lg hover:bg-slate-100" title="إلغاء السطر الجديد قبل الحفظ">إلغاء</button>`;
       }
 
       tr.innerHTML = `
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-name bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-note bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
-        <td class="p-2 border border-gray-200 align-top"><input type="text" class="w-full border border-gray-500 p-1 rounded proc-rec bg-gray-600 text-white placeholder-gray-300 focus:outline-none focus:border-blue-400"></td>
-        <td class="p-2 border border-gray-200 align-top w-48">${deptsHtml}</td>
-        <td class="p-2 border border-gray-200 align-top text-center">${actionCellHtml}</td>
+        <td class="p-2 border-b border-slate-200 align-top"><input type="text" class="w-full clinical-input px-2.5 py-1.5 text-sm proc-name" placeholder="اسم الإجراء"></td>
+        <td class="p-2 border-b border-slate-200 align-top"><input type="text" class="w-full clinical-input px-2.5 py-1.5 text-sm proc-note" placeholder="الملاحظة الافتراضية"></td>
+        <td class="p-2 border-b border-slate-200 align-top"><input type="text" class="w-full clinical-input px-2.5 py-1.5 text-sm proc-rec" placeholder="التوصية الافتراضية"></td>
+        <td class="p-2 border-b border-slate-200 align-top w-48">${deptsHtml}</td>
+        <td class="p-2 border-b border-slate-200 align-top text-center">${actionCellHtml}</td>
       `;
       tr.querySelector('.proc-name').value = name || '';
       tr.querySelector('.proc-note').value = note || '';
@@ -1577,6 +2183,27 @@
         document.getElementById('proc-hint').classList.remove('hidden');
     }
 
+    function onProcStatusChange(idx, status) {
+        const failBox = document.getElementById(`fail_inputs_${idx}`);
+        if (failBox) {
+            failBox.classList.toggle('hidden', status !== 'No');
+        }
+        const badge = document.getElementById(`proc-status-badge-${idx}`);
+        if (!badge) return;
+
+        badge.classList.remove('is-completed', 'is-noncompliant', 'is-pending');
+        if (status === 'Yes') {
+            badge.classList.add('is-completed');
+            badge.innerHTML = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="check-path" d="M5 13l4 4L19 7"/></svg>';
+        } else if (status === 'No') {
+            badge.classList.add('is-noncompliant');
+            badge.innerHTML = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5h.01"/></svg>';
+        } else {
+            badge.classList.add('is-pending');
+            badge.innerHTML = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg>';
+        }
+    }
+
     function renderDailyProcedures(selectedDept) {
         const list = document.getElementById('procedures-list');
         const hint = document.getElementById('proc-hint');
@@ -1594,23 +2221,30 @@
             if (applies) {
                 found = true;
                 const div = document.createElement('div');
-                div.className = "bg-gray-50 p-3 rounded border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4";
+                div.className = "bg-slate-50/70 hover:bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 transition";
                 div.innerHTML = `
-                    <div class="font-medium text-gray-800 w-1/3">${proc.name}</div>
-                    <div class="flex gap-4">
-                        <label class="flex items-center"><input type="radio" name="proc_${idx}" value="Yes" class="mr-1 accent-emerald-600"> نعم</label>
-                        <label class="flex items-center"><input type="radio" name="proc_${idx}" value="No" class="mr-1 accent-red-600"> لا</label>
-                        <label class="flex items-center"><input type="radio" name="proc_${idx}" value="NA" class="mr-1 accent-gray-500" checked> غير مطابق</label>
+                    <div class="flex items-center gap-3 md:w-1/3">
+                        <span id="proc-status-badge-${idx}" class="status-badge-morph is-pending w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg>
+                        </span>
+                        <span class="font-semibold text-sm text-slate-800">${proc.name}</span>
                     </div>
-                    <div id="fail_inputs_${idx}" class="hidden flex-1 flex gap-2">
-                        <input type="text" id="note_${idx}" placeholder="الملاحظة" class="border border-gray-600 p-1 rounded text-sm w-1/2 bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500" value="${proc.note}">
-                        <input type="text" id="rec_${idx}" placeholder="التوصية" class="border border-gray-600 p-1 rounded text-sm w-1/2 bg-gray-700 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500" value="${proc.rec}">
+                    <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="proc_${idx}" value="Yes" onchange="onProcStatusChange(${idx}, this.value)" class="accent-emerald-600 w-4 h-4"><span>نعم</span></label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="proc_${idx}" value="No" onchange="onProcStatusChange(${idx}, this.value)" class="accent-red-600 w-4 h-4"><span>لا</span></label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="proc_${idx}" value="NA" onchange="onProcStatusChange(${idx}, this.value)" class="accent-slate-500 w-4 h-4" checked><span>غير مطابق</span></label>
+                    </div>
+                    <div id="fail_inputs_${idx}" class="hidden flex-1 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="note_${idx}" placeholder="الملاحظة" class="clinical-input px-3 py-1.5 text-sm w-full sm:w-1/2">
+                        <input type="text" id="rec_${idx}" placeholder="التوصية" class="clinical-input px-3 py-1.5 text-sm w-full sm:w-1/2">
                     </div>
                 `;
+                div.querySelector(`#note_${idx}`).value = proc.note || '';
+                div.querySelector(`#rec_${idx}`).value = proc.rec || '';
                 list.appendChild(div);
             }
         });
-        if (!found) list.innerHTML = '<p class="text-center text-gray-500 p-4">لا توجد إجراءات مسجلة لهذا القسم</p>';
+        if (!found) list.innerHTML = '<p class="text-center text-slate-500 p-4 text-sm">لا توجد إجراءات مسجلة لهذا القسم</p>';
     }
 
     function submitDailyReport() {
@@ -1623,7 +2257,10 @@
             evaluations: []
         };
 
-        if(!formData.date || !formData.department) { alert('أكمل البيانات الأساسية'); return; }
+        if(!formData.date || !formData.department) {
+            showClinicalToast('يرجى إكمال البيانات الأساسية (التاريخ والقسم)', 'warning');
+            return;
+        }
 
         let yesCount = 0, noCount = 0;
         const radioGroups = document.querySelectorAll('#procedures-list input[type="radio"]:checked');
@@ -1657,10 +2294,11 @@
         google.script.run.withSuccessHandler(() => {
             loading(false);
             cachedDashboardData = null;
+            showClinicalToast('تم حفظ التقرير اليومي بنجاح', 'success');
             showDailyResult(formData, score);
         }).withFailureHandler(err => {
             loading(false);
-            alert('خطأ في حفظ التقرير: ' + err);
+            showClinicalToast('خطأ في حفظ التقرير: ' + (err && err.message ? err.message : err), 'error');
         }).saveDailyReport(formData);
     }
 
@@ -1723,7 +2361,7 @@
         const val = type === 'monthly' ? document.getElementById('month-picker').value : document.getElementById('year-picker').value;
         if (!val) {
             if (type === 'monthly') showMonthlyBanner('يرجى اختيار الشهر أولاً لعرض التقرير.', true);
-            else alert('اختر التاريخ');
+            else showClinicalToast('يرجى اختيار السنة أولاً', 'warning');
             return;
         }
         if (type === 'monthly' && !preserveBanner) hideMonthlyBanner();
@@ -1734,8 +2372,9 @@
             processPeriodicData(dataRows, type, val);
         }).withFailureHandler(err => {
             loading(false);
-            if (type === 'monthly') showMonthlyBanner('خطأ في جلب التقرير: ' + err, true);
-            else alert('خطأ في جلب التقرير: ' + err);
+            const errMsg = err && err.message ? err.message : err;
+            if (type === 'monthly') showMonthlyBanner('خطأ في جلب التقرير: ' + errMsg, true);
+            else showClinicalToast('خطأ في جلب التقرير: ' + errMsg, 'error');
         }).getReportData(type, val);
     }
 
@@ -1745,7 +2384,8 @@
                 document.getElementById('monthly-result').classList.add('hidden');
                 showMonthlyBanner(`لا توجد بيانات مسجلة لشهر (${dateVal}).`, true);
             } else {
-                alert('لا توجد بيانات لهذه الفترة');
+                document.getElementById('yearly-result').classList.add('hidden');
+                showClinicalToast('لا توجد بيانات مسجلة لهذه السنة', 'warning');
             }
             return;
         }
@@ -2021,7 +2661,10 @@
         const dept = document.getElementById('arch-dept').value;
         const insp = document.getElementById('arch-inspector').value;
 
-        if(!start || !end) { alert('حدد الفترة'); return; }
+        if(!start || !end) {
+            showClinicalToast('يرجى تحديد الفترة الزمنية للبحث', 'warning');
+            return;
+        }
 
         loading(true);
         google.script.run.withSuccessHandler(rows => {
@@ -2034,7 +2677,7 @@
             renderArchive(filtered, {start, end, dept, insp});
         }).withFailureHandler(err => {
             loading(false);
-            alert('خطأ في الأرشيف: ' + err);
+            showClinicalToast('خطأ في الأرشيف: ' + (err && err.message ? err.message : err), 'error');
         }).getReportData('range', {start, end});
     }
 
@@ -2049,7 +2692,7 @@
         container.innerHTML = '';
 
         if (rows.length === 0) {
-             container.innerHTML = '<div class="text-center text-gray-500 py-10 bg-gray-50 border border-dashed border-gray-300 rounded">لا توجد بيانات مطابقة للبحث</div>';
+             container.innerHTML = '<div class="clinical-card text-center text-slate-500 py-10 text-sm">لا توجد بيانات مطابقة للبحث</div>';
              return;
         }
 
@@ -2090,56 +2733,73 @@
 
         let html = `
             ${printHeader}
-            <div class="flex justify-between items-center mb-4 no-print">
-                <h3 class="font-bold text-xl text-blue-900"><i class="fas fa-list-ul ml-2"></i> نتائج البحث (${currentArchiveReports.length} تقرير)</h3>
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4 no-print">
+                <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                  <i class="fas fa-list-ul text-teal-600"></i>
+                  <span>نتائج البحث (<span class="font-tabular">${currentArchiveReports.length}</span> تقرير)</span>
+                </h3>
                 <div class="flex gap-2">
-                    <button onclick="printSelectedReports()" class="manger-hide bg-emerald-600 text-white px-4 py-2 rounded shadow hover:bg-emerald-700 transition flex items-center text-sm">
-                        <i class="fas fa-print ml-2"></i> طباعة المحدد
+                    <button onclick="printSelectedReports()" class="manger-hide clinical-btn-primary px-4 py-2 rounded-xl flex items-center gap-2 text-xs font-bold">
+                        <i class="fas fa-print action-icon"></i>
+                        <span>طباعة المحدد</span>
                     </button>
                 </div>
             </div>
-            <div class="mb-6 no-print relative">
-                <input type="text" id="archive-filter-input" onkeyup="filterArchiveTable()" placeholder="تصفية النتائج (ابحث عن قسم، تاريخ، أو نسبة...)" 
-                       class="w-full border border-gray-300 p-3 pr-10 rounded shadow-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition">
-                <i class="fas fa-search absolute left-3 top-4 text-gray-400"></i>
+            <div class="mb-4 no-print">
+                <div class="clinical-search-pill flex items-center px-4 py-2.5 gap-2.5">
+                    <i class="fas fa-search text-slate-400 text-xs"></i>
+                    <input type="text" id="archive-filter-input" onkeyup="filterArchiveTable()" placeholder="تصفية النتائج (ابحث عن قسم، تاريخ، أو نسبة...)" 
+                           class="w-full bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+                </div>
             </div>
-            <div class="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-                <table id="archive-table" class="w-full text-sm text-right bg-white">
-                    <thead class="bg-blue-900 text-white">
+            <div class="clinical-card overflow-x-auto">
+                <table id="archive-table" class="w-full text-xs md:text-sm text-right bg-white">
+                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
                         <tr>
-                            <th class="p-4 font-bold border-b border-blue-800 w-10 text-center no-print">
-                                <input type="checkbox" id="archive-select-all" onclick="toggleSelectAllArchive(this)" class="w-4 h-4 accent-blue-300">
+                            <th class="p-3.5 font-bold w-10 text-center no-print">
+                                <input type="checkbox" id="archive-select-all" onclick="toggleSelectAllArchive(this)" class="w-4 h-4 accent-teal-600">
                             </th>
-                            <th class="p-4 font-bold border-b border-blue-800">التاريخ</th>
-                            <th class="p-4 font-bold border-b border-blue-800">الفترة</th>
-                            <th class="p-4 font-bold border-b border-blue-800">القسم</th>
-                            <th class="p-4 font-bold border-b border-blue-800">القائم بالمرور</th>
-                            <th class="p-4 font-bold border-b border-blue-800 text-center">نسبة الالتزام</th>
-                            <th class="p-4 font-bold border-b border-blue-800 w-24 no-print">إجراءات</th>
+                            <th class="p-3.5 font-bold">التاريخ</th>
+                            <th class="p-3.5 font-bold">الفترة</th>
+                            <th class="p-3.5 font-bold">القسم</th>
+                            <th class="p-3.5 font-bold">القائم بالمرور</th>
+                            <th class="p-3.5 font-bold text-center">نسبة الالتزام</th>
+                            <th class="p-3.5 font-bold w-28 text-center no-print">إجراءات</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-slate-100">
         `;
 
         currentArchiveReports.forEach((rep, index) => {
             const total = rep.yesCount + rep.noCount;
             const score = total === 0 ? 0 : Math.round((rep.yesCount / total) * 100);
-            let badgeClass = 'bg-red-100 text-red-800';
-            if (score >= 80) badgeClass = 'bg-green-100 text-green-800';
-            else if (score >= 50) badgeClass = 'bg-orange-100 text-orange-800';
+            let badgeClass = 'badge-critical';
+            let statusIcon = 'fa-exclamation-circle';
+            if (score >= 80) {
+                badgeClass = 'badge-compliant';
+                statusIcon = 'fa-check-circle';
+            } else if (score >= 50) {
+                badgeClass = 'badge-warning';
+                statusIcon = 'fa-exclamation-triangle';
+            }
 
             html += `
-                <tr class="hover:bg-blue-50 transition text-gray-700">
-                    <td class="p-4 text-center no-print">
-                        <input type="checkbox" class="archive-chk w-4 h-4 accent-blue-600" value="${index}">
+                <tr class="hover:bg-teal-50/40 transition text-slate-700">
+                    <td class="p-3.5 text-center no-print">
+                        <input type="checkbox" class="archive-chk w-4 h-4 accent-teal-600" value="${index}">
                     </td>
-                    <td class="p-4 font-medium">${rep.date}</td>
-                    <td class="p-4">${rep.period}</td>
-                    <td class="p-4 font-bold text-gray-900">${rep.dept}</td>
-                    <td class="p-4">${rep.inspector}</td>
-                    <td class="p-4 text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${badgeClass}">${score}%</span></td>
-                    <td class="p-4 text-center no-print">
-                         <button onclick="viewArchiveReport(${index})" class="bg-blue-600 text-white px-3 py-1 rounded text-xs hover:bg-blue-700 transition">عرض التفاصيل</button>
+                    <td class="p-3.5 font-semibold font-tabular text-slate-700">${rep.date}</td>
+                    <td class="p-3.5">${rep.period}</td>
+                    <td class="p-3.5 font-bold text-slate-900">${rep.dept}</td>
+                    <td class="p-3.5">${rep.inspector}</td>
+                    <td class="p-3.5 text-center">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-tabular ${badgeClass}" dir="ltr">
+                            <i class="fas ${statusIcon} text-[10px]"></i>
+                            <span>${score}%</span>
+                        </span>
+                    </td>
+                    <td class="p-3.5 text-center no-print">
+                         <button onclick="viewArchiveReport(${index})" class="clinical-btn-secondary px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">عرض التفاصيل</button>
                     </td>
                 </tr>
             `;
@@ -2159,6 +2819,15 @@
         `;
         
         container.innerHTML = html;
+
+        if (pendingTopbarSearch) {
+            const filterInput = document.getElementById('archive-filter-input');
+            if (filterInput) {
+                filterInput.value = pendingTopbarSearch;
+                filterArchiveTable();
+            }
+            pendingTopbarSearch = '';
+        }
     }
 
     function toggleSelectAllArchive(source) {
@@ -2173,7 +2842,7 @@
     function printSelectedReports() {
         const checkboxes = document.querySelectorAll('.archive-chk:checked');
         if (checkboxes.length === 0) {
-            alert("الرجاء تحديد تقرير واحد على الأقل للطباعة");
+            showClinicalToast("الرجاء تحديد تقرير واحد على الأقل للطباعة", 'warning');
             return;
         }
 
@@ -2439,11 +3108,32 @@
       }).withFailureHandler(err => console.error("Dashboard Load Error: ", err)).getDashboardMetrics();
     }
 
+    function updateSparkline(pathId, values) {
+       const el = document.getElementById(pathId);
+       if (!el) return;
+
+       const pts = (values && values.length > 0) ? values : [0, 0];
+       const normalized = pts.length === 1 ? [pts[0], pts[0]] : pts;
+       const stepX = 96 / (normalized.length - 1);
+       const d = normalized.map((val, idx) => {
+          const x = (2 + idx * stepX).toFixed(1);
+          const clamped = Math.max(0, Math.min(100, val));
+          const y = (24 - (clamped / 100) * 18).toFixed(1);
+          return `${idx === 0 ? 'M' : 'L'}${x} ${y}`;
+       }).join(' ');
+
+       el.setAttribute('d', d);
+       el.classList.remove('is-animated');
+       void el.getBoundingClientRect();
+       el.classList.add('is-animated');
+    }
+
     function processDashboardMetrics(data) {
        let totalYes=0, totalNo=0, dayYes=0, dayNo=0, monYes=0, monNo=0;
        const deptStats = {}, dailyTrend = {};
-       const today = new Date().toISOString().split('T')[0];
+       const today = getLocalYMD(new Date());
        const thisMonth = new Date().getMonth();
+       const thisYear = new Date().getFullYear();
        
        data.forEach(r => {
           const dStr = r.date;
@@ -2457,7 +3147,7 @@
               if(status === 'Yes') dayYes++;
               if(status === 'No') dayNo++;
           }
-          if(dObj.getMonth() === thisMonth && dObj.getFullYear() === new Date().getFullYear()) {
+          if(dObj.getMonth() === thisMonth && dObj.getFullYear() === thisYear) {
               if(status === 'Yes') monYes++;
               if(status === 'No') monNo++;
               if(!deptStats[r.dept]) deptStats[r.dept] = {yes:0, no:0};
@@ -2471,10 +3161,34 @@
        });
 
        const calc = (y, n) => (y+n)===0 ? 0 : Math.round((y/(y+n))*100);
-       document.getElementById('dash-daily-val').innerText = calc(dayYes, dayNo) + '%';
-       document.getElementById('dash-monthly-val').innerText = calc(monYes, monNo) + '%';
-       document.getElementById('dash-yearly-val').innerText = calc(totalYes, totalNo) + '%';
+       const dailyScore = calc(dayYes, dayNo);
+       const monthlyScore = calc(monYes, monNo);
+       const yearlyScore = calc(totalYes, totalNo);
 
+       document.getElementById('dash-daily-val').innerText = dailyScore + '%';
+       document.getElementById('dash-monthly-val').innerText = monthlyScore + '%';
+       document.getElementById('dash-yearly-val').innerText = yearlyScore + '%';
+
+       const dailyBar = document.getElementById('dash-daily-bar');
+       const monthlyBar = document.getElementById('dash-monthly-bar');
+       const yearlyBar = document.getElementById('dash-yearly-bar');
+       if (dailyBar) dailyBar.style.width = dailyScore + '%';
+       if (monthlyBar) monthlyBar.style.width = monthlyScore + '%';
+       if (yearlyBar) yearlyBar.style.width = yearlyScore + '%';
+
+       const sortedDates = Object.keys(dailyTrend).sort();
+       const recentSeries = sortedDates.slice(-10).map(d => calc(dailyTrend[d].yes, dailyTrend[d].no));
+       const monthlySeries = sortedDates.filter(d => {
+          const dt = new Date(d);
+          return dt.getMonth() === thisMonth && dt.getFullYear() === thisYear;
+       }).slice(-10).map(d => calc(dailyTrend[d].yes, dailyTrend[d].no));
+       const deptSeries = Object.keys(deptStats).map(k => calc(deptStats[k].yes, deptStats[k].no));
+
+       updateSparkline('spark-daily', recentSeries);
+       updateSparkline('spark-monthly', monthlySeries.length ? monthlySeries : recentSeries);
+       updateSparkline('spark-yearly', deptSeries.length ? deptSeries : recentSeries);
+
+       updateComplianceAlerts(deptStats);
        renderCharts(deptStats, dailyTrend);
     }
 
@@ -2498,12 +3212,32 @@
             return s.yes + s.no === 0 ? 0 : Math.round((s.yes/(s.yes+s.no))*100);
         });
 
+        const chartFont = { family: "'IBM Plex Sans Arabic', 'Inter', sans-serif", size: 12 };
+        const gridColor = '#E2E8F0';
+
         const ctx1 = document.getElementById('deptChart').getContext('2d');
         if(deptChartInst) deptChartInst.destroy();
         deptChartInst = new Chart(ctx1, {
             type: 'bar',
-            data: { labels: deptLabels, datasets: [{ label: 'نسبة الالتزام %', data: deptScores, backgroundColor: '#1e3a8a', borderRadius: 4 }] },
-            options: { responsive: true }
+            data: {
+              labels: deptLabels,
+              datasets: [{
+                label: 'نسبة الالتزام %',
+                data: deptScores,
+                backgroundColor: '#0D9488',
+                hoverBackgroundColor: '#0F766E',
+                borderRadius: 8,
+                maxBarThickness: 42
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: { legend: { labels: { font: chartFont, color: '#334155' } } },
+              scales: {
+                y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { font: chartFont, color: '#64748B' } },
+                x: { grid: { display: false }, ticks: { font: chartFont, color: '#475569' } }
+              }
+            }
         });
 
         const trendDates = Object.keys(dailyTrend).sort();
@@ -2516,8 +3250,29 @@
         if(trendChartInst) trendChartInst.destroy();
         trendChartInst = new Chart(ctx2, {
             type: 'line',
-            data: { labels: trendDates, datasets: [{ label: 'الالتزام اليومي', data: trendScores, borderColor: '#059669', backgroundColor: 'rgba(5, 150, 105, 0.1)', tension: 0.1, fill: true }] },
-            options: { responsive: true }
+            data: {
+              labels: trendDates,
+              datasets: [{
+                label: 'الالتزام اليومي %',
+                data: trendScores,
+                borderColor: '#0284C7',
+                backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                pointBackgroundColor: '#0284C7',
+                pointBorderColor: '#FFFFFF',
+                pointBorderWidth: 1.5,
+                pointRadius: 3.5,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: { legend: { labels: { font: chartFont, color: '#334155' } } },
+              scales: {
+                y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { font: chartFont, color: '#64748B' } },
+                x: { grid: { display: false }, ticks: { font: chartFont, color: '#64748B' } }
+              }
+            }
         });
     }
 
