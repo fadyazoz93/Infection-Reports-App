@@ -95,10 +95,26 @@ const localDbExecutor = {
       return { rows: [] };
     }
 
-    // 6. Delete reports (supports targeted WHERE year = ? AND month = ? or full table delete)
+    // 6. Delete reports (supports targeted WHERE id IN (...), composite report key, year+month, or full table delete)
     if (normalizedSql.includes('DELETE FROM "Reports Data"')) {
       const data = loadLocalData();
-      if (normalizedSql.includes("WHERE year = ? AND month = ?")) {
+      if (normalizedSql.includes("WHERE id IN (")) {
+        const idSet = new Set(queryArgs.map((v: any) => Number(v)));
+        data["Reports Data"] = (data["Reports Data"] || []).filter(
+          (r: any) => !idSet.has(Number(r.id))
+        );
+      } else if (normalizedSql.includes("WHERE report_date = ? AND period = ? AND department = ? AND inspector = ?")) {
+        const [d, p, dept, insp] = queryArgs.map((v: any) => String(v ?? ""));
+        data["Reports Data"] = (data["Reports Data"] || []).filter(
+          (r: any) =>
+            !(
+              String(r.report_date ?? "") === d &&
+              String(r.period ?? "") === p &&
+              String(r.department ?? "") === dept &&
+              String(r.inspector ?? "") === insp
+            )
+        );
+      } else if (normalizedSql.includes("WHERE year = ? AND month = ?")) {
         const y = Number(queryArgs[0]);
         const m = Number(queryArgs[1]);
         data["Reports Data"] = (data["Reports Data"] || []).filter(

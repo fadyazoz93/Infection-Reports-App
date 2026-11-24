@@ -51,6 +51,8 @@ function doPost(e) {
     if (method === 'getSettings') result = getSettings(ss);
     else if (method === 'saveSettingsData') result = saveSettingsData(ss, ...args);
     else if (method === 'saveDailyReport') result = saveDailyReport(ss, ...args);
+    else if (method === 'updateArchiveReport') result = updateArchiveReport(ss, ...args);
+    else if (method === 'deleteArchiveReport') result = deleteArchiveReport(ss, ...args);
     else if (method === 'getReportData') result = getReportData(ss, ...args);
     else if (method === 'getDashboardMetrics') result = getDashboardMetrics(ss);
     else if (method === 'copyMonthlyReport') result = copyMonthlyReport(ss, ...args);
@@ -144,6 +146,59 @@ function saveDailyReport(ss, form) {
   if (rows.length > 0) {
     sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
   }
+  return {success: true};
+}
+
+/**
+ * Helper to delete rows matching a report group in Google Sheets
+ */
+function deleteMatchingReportRows(sheet, target) {
+  const allValues = sheet.getDataRange().getValues();
+  const formatDateStr = (d) => {
+    if (!d) return "";
+    const date = (d instanceof Date) ? d : new Date(d);
+    if (isNaN(date.getTime())) return String(d);
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  for (let i = allValues.length - 1; i >= 1; i--) {
+    const r = allValues[i];
+    if (
+      formatDateStr(r[0]) === String(target.date || '') &&
+      String(r[3] || '') === String(target.period || '') &&
+      String(r[4] || '') === String(target.department || '') &&
+      String(r[5] || '') === String(target.inspector || '')
+    ) {
+      sheet.deleteRow(i + 1);
+    }
+  }
+}
+
+/**
+ * Update Archive Report (Admin & User)
+ */
+function updateArchiveReport(ss, target, updatedForm, role) {
+  if (role !== 'admin' && role !== 'user') {
+    throw new Error("عذراً، ليس لديك صلاحية تعديل التقارير");
+  }
+  let sheet = ss.getSheetByName('Reports Data');
+  if (!sheet) { setupSheet(ss); sheet = ss.getSheetByName('Reports Data'); }
+  deleteMatchingReportRows(sheet, target);
+  return saveDailyReport(ss, updatedForm);
+}
+
+/**
+ * Delete Archive Report (Admin Only)
+ */
+function deleteArchiveReport(ss, target, role) {
+  if (role !== 'admin') {
+    throw new Error("عذراً، صلاحية حذف التقارير متاحة لمدير النظام (Admin) فقط");
+  }
+  let sheet = ss.getSheetByName('Reports Data');
+  if (!sheet) { setupSheet(ss); sheet = ss.getSheetByName('Reports Data'); }
+  deleteMatchingReportRows(sheet, target);
   return {success: true};
 }
 

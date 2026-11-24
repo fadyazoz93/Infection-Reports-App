@@ -27,7 +27,8 @@ const REPORT_COLUMNS = [
   'status',
   'note',
   'rec',
-  'timestamp'
+  'timestamp',
+  'id'
 ].join(', ');
 
 // Safe server-side proxy for public Google Drive logo images (avoids browser CORS/ORB blocks & caches in RAM with 0 DB reads)
@@ -225,50 +226,171 @@ app.post('/api', async (req: Request, res: Response) => {
       // ----------------------------------------------------
       case 'saveDailyReport': {
         const [form] = args || [];
-        if (!form) {
-          throw new Error("Missing form parameter");
+        if (!form || !form.date || !form.department) {
+          throw new Error("البيانات الأساسية للتقرير غير مكتملة");
         }
-        const dateObj = new Date(form.date);
-        const month = dateObj.getMonth() + 1;
-        const year = dateObj.getFullYear();
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(String(form.date))) {
+          throw new Error("صيغة التاريخ غير صحيحة");
+        }
+        const [yearStr, monthStr] = String(form.date).split('-');
+        const year = Number(yearStr);
+        const month = Number(monthStr);
         const timestamp = new Date().toISOString();
 
-        for (const e of form.evaluations) {
-          await db.execute({
+        const evaluations = Array.isArray(form.evaluations) && form.evaluations.length > 0
+          ? form.evaluations
+          : [{ procedure: 'لا توجد ملاحظات', status: 'Yes', note: '', rec: '' }];
+
+        const statements = evaluations.map((e: any) => ({
+          sql: `INSERT INTO "Reports Data" (
+            report_date, month, year, period, department, inspector, supervisor, procedure, status, note, rec, timestamp
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            String(form.date),
+            month,
+            year,
+            String(form.period || ""),
+            String(form.department || ""),
+            String(form.inspector || ""),
+            String(form.supervisor || ""),
+            String(e.procedure || e.note || ""),
+            String(e.status || "No"),
+            String(e.note || ""),
+            String(e.rec || ""),
+            timestamp
+          ]
+        }));
+
+        await db.batch(statements, "write");
+
+        // Invalidate stale report caches so next periodic/archive queries fetch fresh data
+        memoryCache.invalidatePrefix('report:');
+        memoryCache.delete('dashboard:metrics');
+        
+        data = { success: true };
+        break;
+      }
+
+      // ----------------------------------------------------
+      // 3b. Update Existing Archive Report (Admin & User only)
+      // ----------------------------------------------------
+      case 'updateArchiveReport': {
+        const [target, updatedForm, role] = args || [];
+        if (role !== 'admin' && role !== 'user') {
+          throw new Error("عذراً، ليس لديك صلاحية تعديل التقارير");
+        }
+        if (!target || !updatedForm || !updatedForm.date || !updatedForm.department) {
+          throw new Error("بيانات التقرير المراد تعديله غير مكتملة");
+        }
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        if (!dateRegex.test(String(updatedForm.date))) {
+          throw new Error("صيغة التاريخ غير صحيحة");
+        }
+
+        const validIds = Array.isArray(target.ids)
+          ? target.ids.map((v: any) => Number(v)).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 500)
+          : [];
+
+        const statements: any[] = [];
+        if (validIds.length > 0) {
+          const placeholders = validIds.map(() => '?').join(', ');
+          statements.push({
+            sql: `DELETE FROM "Reports Data" WHERE id IN (${placeholders})`,
+            args: validIds
+          });
+        } else if (target.date && target.department) {
+          statements.push({
+            sql: 'DELETE FROM "Reports Data" WHERE report_date = ? AND period = ? AND department = ? AND inspector = ?',
+            args: [
+              String(target.date),
+              String(target.period || ""),
+              String(target.department),
+              String(target.inspector || "")
+            ]
+          });
+        } else {
+          throw new Error("تعذر تحديد التقرير الأصلي للتعديل");
+        }
+
+        const [yearStr, monthStr] = String(updatedForm.date).split('-');
+        const year = Number(yearStr);
+        const month = Number(monthStr);
+        const timestamp = new Date().toISOString();
+
+        const evaluations = Array.isArray(updatedForm.evaluations) && updatedForm.evaluations.length > 0
+          ? updatedForm.evaluations
+          : [{ procedure: 'لا توجد ملاحظات', status: 'Yes', note: '', rec: '' }];
+
+        for (const e of evaluations) {
+          statements.push({
             sql: `INSERT INTO "Reports Data" (
               report_date, month, year, period, department, inspector, supervisor, procedure, status, note, rec, timestamp
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             args: [
-              form.date,
+              String(updatedForm.date),
               month,
               year,
-              form.period,
-              form.department,
-              form.inspector,
-              form.supervisor,
-              e.procedure,
-              e.status,
-              e.note || "",
-              e.rec || "",
+              String(updatedForm.period || ""),
+              String(updatedForm.department || ""),
+              String(updatedForm.inspector || ""),
+              String(updatedForm.supervisor || ""),
+              String(e.procedure || e.note || ""),
+              String(e.status || "No"),
+              String(e.note || ""),
+              String(e.rec || ""),
               timestamp
             ]
           });
         }
 
-        // Optimistic in-memory mutation for dashboard metrics without re-reading from cloud DB
-        const cachedDashboard = memoryCache.get<any[]>('dashboard:metrics');
-        if (cachedDashboard) {
-          const newEntries = form.evaluations.map((e: any) => ({
-            date: form.date,
-            dept: form.department,
-            status: e.status
-          }));
-          memoryCache.set('dashboard:metrics', [...cachedDashboard, ...newEntries], 10 * 60 * 1000);
+        await db.batch(statements, "write");
+        memoryCache.invalidatePrefix('report:');
+        memoryCache.delete('dashboard:metrics');
+
+        data = { success: true };
+        break;
+      }
+
+      // ----------------------------------------------------
+      // 3c. Delete Archive Report (Admin Only)
+      // ----------------------------------------------------
+      case 'deleteArchiveReport': {
+        const [target, role] = args || [];
+        if (role !== 'admin') {
+          throw new Error("عذراً، صلاحية حذف التقارير متاحة لمدير النظام (Admin) فقط");
+        }
+        if (!target) {
+          throw new Error("تعذر تحديد التقرير المراد حذفه");
         }
 
-        // Invalidate stale report caches so next periodic queries fetch fresh data
+        const validIds = Array.isArray(target.ids)
+          ? target.ids.map((v: any) => Number(v)).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 500)
+          : [];
+
+        if (validIds.length > 0) {
+          const placeholders = validIds.map(() => '?').join(', ');
+          await db.execute({
+            sql: `DELETE FROM "Reports Data" WHERE id IN (${placeholders})`,
+            args: validIds
+          });
+        } else if (target.date && target.department) {
+          await db.execute({
+            sql: 'DELETE FROM "Reports Data" WHERE report_date = ? AND period = ? AND department = ? AND inspector = ?',
+            args: [
+              String(target.date),
+              String(target.period || ""),
+              String(target.department),
+              String(target.inspector || "")
+            ]
+          });
+        } else {
+          throw new Error("بيانات تعريف التقرير غير مكتملة للحذف");
+        }
+
         memoryCache.invalidatePrefix('report:');
-        
+        memoryCache.delete('dashboard:metrics');
+
         data = { success: true };
         break;
       }
@@ -329,7 +451,8 @@ app.post('/api', async (req: Request, res: Response) => {
           row.status,
           row.note || "",
           row.rec || "",
-          row.timestamp
+          row.timestamp,
+          row.id ?? null
         ]);
 
         // Cache results with 10-minute TTL
